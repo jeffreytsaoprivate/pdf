@@ -348,7 +348,7 @@ dialog::backdrop{background:#0f1f3a66}
 
 <main id="settings" hidden>
  <div class="settings">
-  <header><div class="eyebrow">Preferences</div><h2>Settings</h2><p>Your signature, initials and default text style. When you're signed in, changes save to your account automatically.</p></header>
+  <header><div class="eyebrow">Preferences</div><h2>Settings</h2><p>Your signature, initials and default text style. Changes save automatically on this device, and to your Google account whenever you're signed in.</p></header>
   <div class="settingsgrid">
     <section class="card">
       <h2>Signature &amp; initials</h2>
@@ -375,7 +375,7 @@ dialog::backdrop{background:#0f1f3a66}
       </div>
       <div class="field row"><label class="inline"><input id="defaultBold" type="checkbox"> Bold</label><label class="inline"><input id="defaultItalic" type="checkbox"> Italic</label></div>
       <div class="sample" id="styleSample">The quick brown fox — 01/31/2026</div>
-      <div class="notice" id="settingsMsg" role="status" aria-live="polite">Sign in with Google to keep your signature across devices.</div>
+      <div class="notice" id="settingsMsg" role="status" aria-live="polite">Changes save automatically.</div>
     </section>
 
     <section class="card">
@@ -1843,12 +1843,28 @@ const firebaseConfig = Object.freeze({
   measurementId: "G-7CM04QF69W"
 });
 let app = null, auth = null, db = null, unsubscribe = null, authReady = false, signingIn = false, connecting = false, activeUid = null, cloudBusy = false;
-let prefsDirty = false, saveTimer = null;
-
+// Settings save automatically: instantly on this device (localStorage), and to your Google account
+// (Firestore) shortly after each change whenever you're signed in. prefsDirty = not yet synced to the account.
+const PREFS_KEY = 'signedit:prefs', UNSYNCED_KEY = 'signedit:prefsUnsynced';
+let prefsDirty = localStorage.getItem(UNSYNCED_KEY) === '1', saveTimer = null, saveError = false;
+function setDirty(v) { prefsDirty = v; try { v ? localStorage.setItem(UNSYNCED_KEY, '1') : localStorage.removeItem(UNSYNCED_KEY); } catch { } }
+function savePrefsLocal() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); return true; }
+  catch { return false; } // storage full or disabled
+}
+function loadPrefsLocal() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY); if (!raw) return;
+    prefs = parseCloud(JSON.parse(raw));
+    for (const st of [prefs.signature, prefs.initials]) if (st) addAsset(st);
+  } catch { }
+}
+function clearPrefsLocal() { try { localStorage.removeItem(PREFS_KEY); } catch { } setDirty(false); }
 function prefsChanged() {
-  prefsDirty = true; $('settingsBadge').hidden = !!auth?.currentUser;
-  if (auth?.currentUser) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveSettings(true), 1200); settingsStatus('Saving…'); }
-  else settingsStatus('Changes apply to this tab. Sign in with Google to keep them.');
+  const local = savePrefsLocal(); setDirty(true);
+  if (auth?.currentUser) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveSettings(true), 800); settingsStatus('Saving…'); }
+  else { saveError = !local; settingsStatus(local ? 'Saved on this device. Sign in with Google to also keep them in your account.' : 'Could not save on this device (browser storage is full or disabled).'); }
+  cloudUI();
 }
 function cloudUI() {
   const user = auth?.currentUser, ready = authReady && !!auth;
@@ -1862,7 +1878,8 @@ function cloudUI() {
   else ab.textContent = signingIn ? 'Signing in…' : 'Sign in with Google';
   $('retryCloud').hidden = ready || connecting;
   $('saveCloud').disabled = $('loadCloud').disabled = !user || cloudBusy;
-  $('settingsBadge').hidden = !!user || !prefsDirty;
+  $('settingsBadge').hidden = !saveError;
+  $('settingsBadge').title = saveError ? 'Settings could not be saved — see Settings' : '';
 }
 const userRef = (user = auth?.currentUser) => { if (!user || !db) throw Error('Sign in first.'); return db.collection('users').doc(user.uid).collection('settings').doc('documentSigner'); };
 function parseCloud(d) {
@@ -1880,11 +1897,11 @@ async function loadSettings({ onSignIn = false } = {}) {
       if (onSignIn && prefsDirty) { await saveSettings(); return; }
       settingsStatus('Nothing saved for this account yet. Create your signature and it will be saved automatically.'); return;
     }
-    if (onSignIn && prefsDirty && (prefs.signature || prefs.initials) && !confirm('Your account already has saved settings. Replace what you set up in this tab with your saved settings?')) { await saveSettings(); return; }
+    if (onSignIn && prefsDirty && (prefs.signature || prefs.initials) && !confirm('Your account already has saved settings. Replace the settings on this device with the ones saved in your account?\n\nChoose Cancel to keep this device\'s settings and save them to your account instead.')) { await saveSettings(); return; }
     const next = parseCloud(snap.data());
     for (const s of [next.signature, next.initials]) if (s) { addAsset(s); await loadImg(s); }
     if (auth?.currentUser?.uid !== user.uid) return;
-    prefs = next; prefsDirty = false; syncPrefsUI();
+    prefs = next; setDirty(false); savePrefsLocal(); syncPrefsUI();
     settingsStatus(`Loaded your ${next.signature ? 'signature' : 'settings'}${next.initials ? ' and initials' : ''} from your account.`);
     if (!$('editor').hidden) status('Signed in — your saved signature is ready.');
     if (prefs.archiveCloud) syncCloudArchive();
@@ -1897,8 +1914,8 @@ async function saveSettings(auto = false) {
     const size = (prefs.signature?.length || 0) + (prefs.initials?.length || 0);
     if (size > 950000) throw Error('Signature and initials together are too large to store. Recreate one of them smaller.');
     await userRef().set({ ...prefs, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    prefsDirty = false; settingsStatus(auto ? 'All changes saved to your account.' : 'Saved to your account.');
-  } catch (e) { settingsStatus('Save failed: ' + e.message); }
+    setDirty(false); saveError = false; settingsStatus(auto ? 'All changes saved to this device and your account.' : 'Saved to your account.');
+  } catch (e) { saveError = true; settingsStatus('Saved on this device, but saving to your account failed: ' + e.message + ' — it will retry on your next change.'); }
   cloudUI();
 }
 async function connect() {
@@ -1918,7 +1935,7 @@ async function connect() {
       if (auth !== thisAuth) return;
       const id = user?.uid || null;
       const changed = activeUid !== id;
-      if (changed && activeUid !== null) { prefs = initialPrefs(); prefsDirty = false; syncPrefsUI(); }
+      if (changed && activeUid !== null) { prefs = initialPrefs(); clearPrefsLocal(); syncPrefsUI(); }
       activeUid = id; authReady = true; connecting = false; cloudUI();
       if (user && changed) loadSettings({ onSignIn: true });
       else if (!user) settingsStatus('Sign in with Google to load and save your signature.');
@@ -1951,8 +1968,8 @@ $('loadCloud').onclick = () => loadSettings();
 $('signOut').onclick = async () => {
   try {
     if (prefsDirty) await saveSettings(true);
-    await auth.signOut(); cloudDocs = new Map(); archCache = null; prefs = initialPrefs(); prefsDirty = false; syncPrefsUI(); cloudUI();
-    settingsStatus('Signed out. Your signature was cleared from this tab; signatures already placed stay until you close the document.');
+    await auth.signOut(); cloudDocs = new Map(); archCache = null; prefs = initialPrefs(); clearPrefsLocal(); syncPrefsUI(); cloudUI();
+    settingsStatus('Signed out. Your signature and settings were removed from this device; signatures already placed stay until you close the document.');
   } catch (e) { settingsStatus('Sign out failed: ' + e.message); }
 };
 
@@ -1961,7 +1978,7 @@ $('signOut').onclick = async () => {
    ============================================================ */
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 document.fonts?.addEventListener?.('loadingdone', () => { for (const a of S.items) drawItemEl(a); });
-initWordSettings(); syncPrefsUI(); cloudUI(); refreshButtons(); connect(); updateArchiveCount(); checkHelper();
+loadPrefsLocal(); initWordSettings(); syncPrefsUI(); cloudUI(); refreshButtons(); connect(); updateArchiveCount(); checkHelper();
 if (!window.pdfjsLib || !window.PDFLib) status('Some libraries failed to load. Check the internet connection and reload.', true);
 </script>
 </body>
