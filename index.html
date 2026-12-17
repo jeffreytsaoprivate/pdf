@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign &amp; Edit | Document workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@500&family=Dancing+Script:wght@500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* Metric-compatible stand-ins so Word layouts keep their line breaks on machines without Office fonts */
+@font-face{font-family:Calibri;font-weight:400;font-style:normal;src:local('Calibri'),url(https://cdn.jsdelivr.net/npm/@fontsource/carlito@5/files/carlito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Calibri;font-weight:700;font-style:normal;src:local('Calibri Bold'),local('Calibri-Bold'),url(https://cdn.jsdelivr.net/npm/@fontsource/carlito@5/files/carlito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Calibri;font-weight:400;font-style:italic;src:local('Calibri Italic'),local('Calibri-Italic'),url(https://cdn.jsdelivr.net/npm/@fontsource/carlito@5/files/carlito-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:Calibri;font-weight:700;font-style:italic;src:local('Calibri Bold Italic'),local('Calibri-BoldItalic'),url(https://cdn.jsdelivr.net/npm/@fontsource/carlito@5/files/carlito-latin-700-italic.woff2) format('woff2')}
+@font-face{font-family:Cambria;font-weight:400;font-style:normal;src:local('Cambria'),url(https://cdn.jsdelivr.net/npm/@fontsource/caladea@5/files/caladea-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Cambria;font-weight:700;font-style:normal;src:local('Cambria Bold'),local('Cambria-Bold'),url(https://cdn.jsdelivr.net/npm/@fontsource/caladea@5/files/caladea-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Cambria;font-weight:400;font-style:italic;src:local('Cambria Italic'),local('Cambria-Italic'),url(https://cdn.jsdelivr.net/npm/@fontsource/caladea@5/files/caladea-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:Cambria;font-weight:700;font-style:italic;src:local('Cambria Bold Italic'),local('Cambria-BoldItalic'),url(https://cdn.jsdelivr.net/npm/@fontsource/caladea@5/files/caladea-latin-700-italic.woff2) format('woff2')}
+:root{--bg:#eef1f5;--panel:#fff;--ink:#18263a;--muted:#66758a;--line:#dce3eb;--accent:#2458d3;--accent2:#e9efff;--danger:#b42318;--ok:#15803d;--warn:#9a6700;
+  font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;min-height:100dvh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:7px 11px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover:not(:disabled){background:#f1f5fb;border-color:#a7b8d0}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.active,button[aria-pressed=true]{background:var(--accent2);border-color:#9db5fc;color:var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.primary:hover:not(:disabled){background:#1946b8;color:#fff}
+.danger{color:var(--danger)}
+.icon{padding:7px 9px;min-width:34px}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink)}
+input[type=color]{padding:3px;height:36px}
+input[type=checkbox],input[type=radio]{width:auto;margin:0}
+input[type=range]{padding:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #7da0ff;outline-offset:1px}
+textarea{resize:vertical}
+label{display:block;font-size:12px;font-weight:650;color:#48576b;margin-bottom:4px}
+label.inline{display:flex;align-items:center;gap:7px;font-weight:600;margin:0;color:var(--ink);font-size:13px}
+h1,h2,h3,p{margin:0}
+h2{font-size:18px}h3{font-size:14px}
+.muted,small{color:var(--muted);font-size:12px}
+kbd{font:11px ui-monospace,monospace;background:#f1f4f8;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+
+/* header */
+.top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:14px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17px;letter-spacing:-.3px}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1d3e8f;color:#fff;font-size:20px}
+.nav{display:flex;gap:8px;align-items:center}
+.pill{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-right:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#98a2b3;flex:none}.dot.on{background:var(--ok)}
+.avatar{width:22px;height:22px;border-radius:50%;background:#1d3e8f;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.badge{display:inline-block;min-width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:2px}
+
+/* toolbar */
+.toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.toolbar .sep{height:24px;border-left:1px solid var(--line);margin:0 4px}
+.spacer{flex:1}
+.group{display:flex;gap:4px;align-items:center}
+#zoomSel{width:auto;padding:6px 8px}
+#busyLabel{display:none;color:var(--accent);font-weight:600;font-size:13px}
+.busy #busyLabel{display:inline}
+
+/* layout */
+#editor{flex:1;display:flex;flex-direction:column;min-height:0}
+.layout{flex:1;display:grid;grid-template-columns:168px minmax(0,1fr) 290px;min-height:0}
+.side,.inspector{background:var(--panel);overflow:auto;min-height:0}
+.side{border-right:1px solid var(--line);padding:14px 12px}
+.inspector{border-left:1px solid var(--line);padding:16px}
+.eyebrow{font-size:10px;letter-spacing:1.4px;font-weight:750;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+.filename{font-weight:700;overflow-wrap:anywhere;font-size:13px}
+.filemeta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.thumbs{display:grid;gap:10px}
+.thumb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:9px;border:1px solid transparent;background:none;font-weight:600;font-size:11px;color:var(--muted)}
+.thumb canvas{display:block;background:#fff;box-shadow:0 1px 4px #152b4730;max-width:100%}
+.thumb.active{border-color:#9db5fc;background:var(--accent2);color:var(--accent)}
+.thumb .count{position:absolute;top:2px;right:2px;background:var(--accent);color:#fff;border-radius:9px;font-size:10px;padding:0 6px;line-height:16px}
+
+.work{position:relative;overflow:auto;min-height:0;padding:24px;background:var(--bg)}
+.work.dragover{outline:3px dashed var(--accent);outline-offset:-8px;background:#e0eaff}
+#pages{display:flex;flex-direction:column;align-items:center;gap:18px;width:max-content;min-width:100%;margin:0 auto}
+.paper{position:relative;background:#fff;box-shadow:0 2px 16px #152b4722;flex:none}
+.paper canvas.base{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.paper .hits{position:absolute;inset:0;overflow:hidden}
+.paper .pgno{position:absolute;bottom:-17px;right:0;font-size:11px;color:var(--muted)}
+.placing .paper .hits{cursor:crosshair}
+.item{position:absolute;cursor:move;touch-action:none;outline:1px solid transparent}
+.item>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.item:hover{outline:1px dashed #7297f0}
+.item.selected{outline:1.5px solid var(--accent)}
+.item.editing{outline:1.5px solid var(--accent);cursor:text}
+.item.editing>canvas{visibility:hidden}
+.handle{position:absolute;width:12px;height:12px;border-radius:3px;background:#fff;border:2px solid var(--accent);display:none;touch-action:none}
+.selected:not(.editing) .handle{display:block}
+.h-nw{left:-6px;top:-6px;cursor:nwse-resize}.h-ne{right:-6px;top:-6px;cursor:nesw-resize}
+.h-sw{left:-6px;bottom:-6px;cursor:nesw-resize}.h-se{right:-6px;bottom:-6px;cursor:nwse-resize}
+.inline-edit{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:transparent;white-space:pre-wrap;overflow-wrap:break-word;margin:0}
+.ghost{position:absolute;border:1.5px dashed var(--accent);background:#2458d314;pointer-events:none;border-radius:2px}
+.empty{margin:60px auto;max-width:460px;width:100%;padding:44px 24px;text-align:center;background:#fff;border:2px dashed #aebdd0;border-radius:18px}
+.empty .symbol{font-size:38px;color:var(--accent);margin-bottom:10px}
+.empty h2{margin-bottom:8px}
+.empty p{color:var(--muted);margin:0 auto 20px;max-width:340px}
+.empty small{display:block;margin-top:14px}
+
+/* inspector */
+.field{margin:11px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;padding:6px 0}
+.seg button+button{border-left:1px solid var(--line)}
+.notice{background:#f4f7fc;border:1px solid #e0e8f4;padding:10px 12px;border-radius:8px;font-size:12px;color:#42536b;margin-top:10px;overflow-wrap:anywhere}
+.notice.warn{background:#fff8e6;border-color:#f2dca4;color:#6b4c00}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;padding:2px 8px;border-radius:20px;background:#eaf6ee;color:var(--ok)}
+.tag.img{background:#fff3d6;color:var(--warn)}
+.shortcuts{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;color:var(--muted);margin-top:8px}
+.wide{width:100%}
+
+/* status */
+.status{flex:none;height:32px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border-top:1px solid var(--line);padding:0 14px;font-size:12px;color:var(--muted)}
+#statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#statusText.error{color:var(--danger)}
+
+/* settings */
+#settings{flex:1;overflow:auto}
+.settings{max-width:1000px;margin:0 auto;padding:26px 20px 60px}
+.settings header{margin-bottom:20px}
+.settings header p{color:var(--muted);margin-top:4px}
+.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px}
+.card h2{font-size:16px;margin-bottom:4px}
+.card>p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stamp h3{font-size:13px;margin-bottom:6px}
+.preview{height:110px;display:grid;place-items:center;border:1px dashed #becbdb;border-radius:9px;background:repeating-conic-gradient(#f0f3f7 0% 25%,#fff 0% 50%) 50%/18px 18px;margin-bottom:8px;overflow:hidden}
+.preview img{max-width:90%;max-height:96px;object-fit:contain}
+.preview span{background:#fff;padding:4px 8px;border-radius:6px;color:var(--muted);font-size:12px}
+.sample{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;min-height:44px}
+.rules{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;border-radius:7px;padding:12px;font:11px/1.5 ui-monospace,monospace;margin:10px 0}
+.googleButton{padding:9px 16px}
+
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px #0f1f3a55;color:var(--ink)}
+dialog::backdrop{background:#0f1f3a66}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dlg-body{padding:16px 18px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:4px;margin-bottom:14px}
+.tabs button{flex:1}
+#drawPad{width:100%;height:200px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;touch-action:none;cursor:crosshair;display:block}
+#typePreview{width:100%;height:150px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;display:block}
+#uploadPreview{max-width:100%;max-height:180px;display:block;margin:0 auto}
+.uploadBox{border:1px dashed #becbdb;border-radius:9px;padding:14px;text-align:center;background:repeating-conic-gradient(#f0f3f7 0% 25%,#fff 0% 50%) 50%/18px 18px;min-height:120px;display:grid;place-items:center}
+
+/* archive */
+#archive{flex:1;overflow:auto}
+.archive{max-width:1000px;margin:0 auto;padding:26px 20px 60px}
+.searchbar{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:220px;font-size:15px;padding:10px 12px}
+.searchbar select{width:auto}
+.docs{display:grid;gap:10px;margin-top:12px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.doc h3{font-size:15px;overflow-wrap:anywhere}
+.doc .meta{font-size:12px;color:var(--muted)}
+.doc .snippet{grid-column:1/-1;font-size:13px;color:#33435a;background:#f7f9fc;border-radius:7px;padding:7px 10px;overflow-wrap:anywhere}
+.doc .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.doc mark{background:#ffe58a;border-radius:2px;padding:0 1px}
+.cloudtag{font-size:11px;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:20px;padding:1px 7px;margin-left:6px}
+.emptyarch{text-align:center;color:var(--muted);padding:50px 10px;background:#fff;border:1px dashed #c8d3e1;border-radius:12px}
+
+.hidden,[hidden]{display:none!important}
+
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 260px}.side{display:none}.toolbar .sep{display:none}}
+@media(max-width:680px){
+  .top{padding:0 10px}.top .pill{display:none}
+  .layout{display:flex;flex-direction:column}
+  .work{min-height:60vh;padding:12px}
+  .inspector{border-left:0;border-top:1px solid var(--line);max-height:none}
+  .settingsgrid,.stamps{grid-template-columns:1fr}
+  .toolbar{padding:6px 8px}.toolbar button{font-size:12px;padding:6px 8px}
+  .tlabel{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">✎</span><span>Sign &amp; Edit</span></div>
+  <div class="nav">
+    <span class="pill"><i class="dot" id="cloudDot"></i><span id="cloudLabel">Local session</span></span>
+    <button id="editorTab" class="active">Editor</button>
+    <button id="archiveTab">Signed docs <span id="archiveCount" class="muted"></span></button>
+    <button id="settingsTab">Settings<span id="settingsBadge" class="badge" hidden></span></button>
+    <button id="accountBtn" disabled>Sign in with Google</button>
+  </div>
+</header>
+
+<main id="editor">
+  <div class="toolbar" role="toolbar" aria-label="Editing tools">
+    <button id="openBtn" title="Open a PDF, Word or image file">＋ <span class="tlabel">Open</span></button>
+    <input id="fileInput" type="file" accept=".pdf,.docx,.doc,.docm,.dotx,.rtf,.odt,.png,.jpg,.jpeg,.tif,.tiff,.webp,application/pdf,image/png,image/jpeg,image/tiff" hidden>
+    <span class="sep"></span>
+    <div class="group">
+      <button data-place="signature" disabled title="Place your signature">✍ <span class="tlabel">Signature</span></button>
+      <button data-place="initials" disabled title="Place your initials">AB <span class="tlabel">Initials</span></button>
+      <button data-place="text" disabled title="Place a text box (T)">T <span class="tlabel">Text</span></button>
+      <button data-place="date" disabled title="Place today's date">📅 <span class="tlabel">Date</span></button>
+      <button data-place="check" disabled class="icon" title="Place a check mark">✓</button>
+      <button data-place="cross" disabled class="icon" title="Place a cross mark">✕</button>
+      <button data-place="whiteout" disabled title="Cover existing content with a white box">▭ <span class="tlabel">White-out</span></button>
+    </div>
+    <span class="sep"></span>
+    <button id="undoBtn" class="icon" disabled title="Undo (Ctrl+Z)">↶</button>
+    <button id="redoBtn" class="icon" disabled title="Redo (Ctrl+Shift+Z)">↷</button>
+    <span class="sep"></span>
+    <div class="group">
+      <button id="zoomOut" class="icon" disabled title="Zoom out">−</button>
+      <select id="zoomSel" disabled aria-label="Zoom">
+        <option value="width">Fit width</option><option value="page">Fit page</option>
+        <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
+        <option value="custom" id="zoomCustom" hidden>100%</option>
+      </select>
+      <button id="zoomIn" class="icon" disabled title="Zoom in">＋</button>
+    </div>
+    <span class="sep"></span>
+    <div class="group">
+      <button id="prevBtn" class="icon" disabled aria-label="Previous page">‹</button>
+      <span id="pageCount" class="muted">0 / 0</span>
+      <button id="nextBtn" class="icon" disabled aria-label="Next page">›</button>
+    </div>
+    <span class="spacer"></span>
+    <span id="busyLabel">Working…</span>
+    <button class="primary" id="exportBtn" disabled>↓ Save as PDF</button>
+  </div>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="eyebrow">Document</div>
+      <div id="fileName" class="filename">No file open</div>
+      <div id="fileMeta" class="filemeta">PDF, Word or image (PNG, JPG, TIF)</div>
+      <div id="thumbs" class="thumbs"></div>
+    </aside>
+
+    <section class="work" id="work" aria-label="Document workspace">
+      <div class="empty" id="empty">
+        <div class="symbol">▤</div>
+        <h2>Drop a document here</h2>
+        <p>Open a PDF, Word document or scanned image, place your signature and text, then save a finished PDF.</p>
+        <button class="primary" id="emptyOpen">Browse files</button>
+        <small>PDF · Word (converted by Microsoft Word) · PNG · JPG · TIF</small>
+      </div>
+      <div id="pages" hidden></div>
+    </section>
+
+    <aside class="inspector">
+      <div class="eyebrow">Properties</div>
+      <div id="noSelection">
+        <h3>No item selected</h3>
+        <p class="muted" style="margin-top:6px">Choose a tool in the toolbar, then click on the page where it should go. Double-click the page to type text there.</p>
+        <div class="divider"></div>
+        <div class="eyebrow" style="margin-bottom:4px">Shortcuts</div>
+        <div class="shortcuts">
+          <span><kbd>Dbl-click</kbd></span><span>Type on the page / edit text</span>
+          <span><kbd>Arrows</kbd></span><span>Nudge 1 pt (Shift: 10 pt)</span>
+          <span><kbd>Del</kbd></span><span>Delete item</span>
+          <span><kbd>Ctrl</kbd>+<kbd>D</kbd></span><span>Duplicate</span>
+          <span><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd></span><span>Copy / paste</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>Undo (Shift: redo)</span>
+          <span><kbd>Ctrl</kbd>+<kbd>wheel</kbd></span><span>Zoom</span>
+          <span><kbd>Esc</kbd></span><span>Cancel / deselect</span>
+        </div>
+      </div>
+
+      <div id="properties" hidden>
+        <div class="row" style="justify-content:space-between"><h3 id="itemTitle">Text box</h3><span id="exportTag" class="tag"></span></div>
+
+        <div id="textFields">
+          <div class="field"><label for="itemText">Text</label><textarea id="itemText" rows="4"></textarea></div>
+          <div class="field"><label for="itemFont">Font</label><select id="itemFont"></select></div>
+          <div class="three">
+            <div><label for="itemSize">Size (pt)</label><input id="itemSize" type="number" min="4" max="200" step="0.5"></div>
+            <div><label for="itemLH">Line height</label><input id="itemLH" type="number" min="0.8" max="3" step="0.05"></div>
+            <div><label for="itemColor">Color</label><input id="itemColor" type="color"></div>
+          </div>
+          <div class="field row">
+            <button id="boldBtn" class="icon" aria-pressed="false" title="Bold"><b>B</b></button>
+            <button id="italicBtn" class="icon" aria-pressed="false" title="Italic"><i>I</i></button>
+            <div class="seg" style="flex:1" role="group" aria-label="Alignment">
+              <button data-align="left" title="Align left">⯇</button><button data-align="center" title="Center">≡</button><button data-align="right" title="Align right">⯈</button>
+            </div>
+          </div>
+          <div class="field row">
+            <label class="inline"><input type="checkbox" id="bgOn"> Background fill</label>
+            <input id="bgColor" type="color" style="width:56px">
+          </div>
+          <div id="textOverflow" class="notice warn" hidden>Some text is cut off. Make the box taller or the font smaller.</div>
+        </div>
+
+        <div id="imageFields" hidden>
+          <div class="field"><label for="opacity">Opacity</label><input id="opacity" type="range" min="0.1" max="1" step="0.05"></div>
+          <p class="muted">Signatures keep their proportions when resized.</p>
+        </div>
+
+        <div id="markFields" hidden>
+          <div class="two">
+            <div><label for="markColor">Color</label><input id="markColor" type="color"></div>
+            <div><label for="markStroke">Line width (pt)</label><input id="markStroke" type="number" min="0.5" max="20" step="0.5"></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="two">
+          <div><label for="itemX">X (pt)</label><input id="itemX" type="number" step="1"></div>
+          <div><label for="itemY">Y (pt)</label><input id="itemY" type="number" step="1"></div>
+          <div><label for="itemW">Width (pt)</label><input id="itemW" type="number" min="1" step="1"></div>
+          <div><label for="itemH">Height (pt)</label><input id="itemH" type="number" min="1" step="1"></div>
+        </div>
+        <div class="field row">
+          <button id="duplicateBtn">Duplicate</button>
+          <button id="allPagesBtn" title="Copy this item to the same spot on every page">Copy to all pages</button>
+          <button id="frontBtn" title="Bring to front">Front</button>
+          <button id="backBtn" title="Send to back">Back</button>
+        </div>
+        <button id="deleteBtn" class="danger wide">Delete item</button>
+      </div>
+    </aside>
+  </div>
+  <div class="status"><span id="statusText" role="status" aria-live="polite">Ready to open a document.</span><span id="statusRight">Browser workspace</span></div>
+</main>
+
+<main id="archive" hidden>
+ <div class="archive">
+  <div class="eyebrow">History</div>
+  <h2>Signed documents</h2>
+  <p class="muted" style="margin-top:4px">Every PDF you save is kept here with the time it was signed. Search finds words inside the documents, their file names and the text you added.</p>
+  <div class="searchbar">
+    <input id="archQuery" type="search" placeholder='Search text, e.g. lease 2026 or "statement of work"' aria-label="Search signed documents">
+    <select id="archRange" aria-label="Signed within"><option value="0">Any time</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option><option value="365">Past year</option></select>
+    <button id="archSync" hidden title="Fetch the list of documents backed up to your account">Sync from account</button>
+  </div>
+  <div id="archSummary" class="muted"></div>
+  <div id="archList" class="docs"></div>
+ </div>
+</main>
+
+<main id="settings" hidden>
+ <div class="settings">
+  <header><div class="eyebrow">Preferences</div><h2>Settings</h2><p>Your signature, initials and default text style. When you're signed in, changes save to your account automatically.</p></header>
+  <div class="settingsgrid">
+    <section class="card">
+      <h2>Signature &amp; initials</h2>
+      <p>Draw, type or upload (PNG, JPG or TIF). Photos and scans are cropped and their paper background removed automatically.</p>
+      <div class="stamps">
+        <div class="stamp" data-slot="signature">
+          <h3>Signature</h3>
+          <div class="preview" id="prev-signature"></div>
+          <div class="row"><button class="primary" data-edit="signature">Create / replace</button><button class="danger" data-clear="signature">Remove</button></div>
+        </div>
+        <div class="stamp" data-slot="initials">
+          <h3>Initials</h3>
+          <div class="preview" id="prev-initials"></div>
+          <div class="row"><button class="primary" data-edit="initials">Create / replace</button><button class="danger" data-clear="initials">Remove</button></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <h2>Default text style</h2>
+      <div class="field"><label for="defaultFont">Font</label><select id="defaultFont"></select></div>
+      <div class="three">
+        <div><label for="defaultSize">Size (pt)</label><input id="defaultSize" type="number" min="4" max="200" step="0.5"></div>
+        <div><label for="defaultColor">Color</label><input id="defaultColor" type="color"></div>
+        <div><label for="defaultDate">Date format</label><select id="defaultDate"></select></div>
+      </div>
+      <div class="field row"><label class="inline"><input id="defaultBold" type="checkbox"> Bold</label><label class="inline"><input id="defaultItalic" type="checkbox"> Italic</label></div>
+      <div class="sample" id="styleSample">The quick brown fox — 01/31/2026</div>
+      <div class="notice" id="settingsMsg" role="status" aria-live="polite">Sign in with Google to keep your signature across devices.</div>
+    </section>
+
+    <section class="card">
+      <h2>Google account</h2>
+      <p>Signing in loads your saved signature, initials and text style from Firebase.</p>
+      <p id="accountInfo" role="status" style="color:var(--ink);font-size:14px;margin-bottom:12px">Connecting to Firebase…</p>
+      <div id="loginFields">
+        <button id="signIn" class="googleButton" disabled><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.9 6-15.1z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.6-4.9l-6.7-5.2c-1.8 1.2-4.2 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.7v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7v-5.3H5.7a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12.1c3 0 5.6 1 7.7 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.2l6.9 5.3C14.2 15.7 18.7 12.1 24 12.1z"/></svg> Sign in with Google</button>
+        <label class="inline" style="margin-top:12px"><input type="checkbox" id="stayIn"> Stay signed in on this device</label>
+      </div>
+      <div class="row" id="accountActions" hidden>
+        <button id="saveCloud" class="primary">Save now</button>
+        <button id="loadCloud">Reload from account</button>
+        <button id="signOut">Sign out</button>
+      </div>
+      <button id="retryCloud" hidden>Retry connection</button>
+      <div class="notice">Documents and annotations are never uploaded. Only your signature, initials and text defaults are stored, in <code>users/{uid}/settings/documentSigner</code> of project <strong>kids-15b5a</strong>. Signing out clears them from this tab.</div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h2>Word documents</h2>
+      <p>Word files are converted to PDF by Microsoft Word itself, so pages, headers, footers and page numbers match Word exactly and the text stays searchable.</p>
+      <div class="field" style="max-width:560px"><label for="wordMode">Converter</label>
+        <select id="wordMode">
+          <option value="auto">Automatic — Word on this PC if running, otherwise Word Online</option>
+          <option value="local">Word on this PC only</option>
+          <option value="online">Word Online only</option>
+        </select>
+      </div>
+      <div class="two" style="gap:16px;align-items:start">
+        <div>
+          <h3 class="row"><i class="dot" id="helperDot"></i> Word on this PC</h3>
+          <p class="muted" style="margin:4px 0 8px">Exact Word output; the file never leaves your computer. Save <code>word-to-pdf-helper.ps1</code> in <code>C:\Users\&lt;you&gt;\OneDrive\Documents\Jeff\javascript\pdf</code> and run this once in PowerShell — this command also starts it automatically at every sign-in:</p>
+          <pre class="rules" id="helperCmd" style="margin:6px 0"></pre>
+          <div class="row"><button id="helperCopy">Copy command</button><button id="helperCheck">Check connection</button>
+            <label class="inline">Port <input id="helperPort" type="number" min="1024" max="65535" style="width:90px"></label></div>
+          <p id="helperStatus" class="muted" style="margin-top:6px"></p>
+        </div>
+        <div>
+          <h3 class="row"><i class="dot" id="msDot"></i> Word Online (Microsoft 365)</h3>
+          <p class="muted" style="margin:4px 0 8px">Works on any device. The file is placed in a "Sign and Edit temp" folder in your OneDrive, converted, then deleted (it goes to the OneDrive recycle bin).</p>
+          <div class="field"><label for="msClientId">Application (client) ID</label><input id="msClientId" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false" autocomplete="off"></div>
+          <div class="field"><label>Redirect URI to register (type: Single-page application)</label><div class="row"><code id="msRedirect" style="overflow-wrap:anywhere;flex:1"></code><button id="msCopy">Copy</button></div></div>
+          <div class="row"><button id="msSignIn" class="primary">Sign in with Microsoft</button><button id="msSignOut" hidden>Sign out of Microsoft</button></div>
+          <p id="msStatus" class="muted" style="margin-top:6px"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h2>Signed document history</h2>
+      <p>A copy of every exported PDF, its signing time and its searchable text are kept in this browser's storage on this device.</p>
+      <label class="inline"><input type="checkbox" id="archiveCloud"> Also back up signed PDFs to my Google account, so they're searchable on other devices</label>
+      <div class="notice">Backup uploads the signed PDF to Firebase Storage (<code>users/{uid}/signed/</code>) and its text to Firestore (<code>users/{uid}/signedDocs</code>). It needs Storage enabled on the project and the rules below. Leave it off to keep signed documents on this device only.</div>
+      <div class="row" style="margin-top:10px"><span id="storageInfo" class="muted"></span></div>
+    </section>
+
+    <section class="card" style="grid-column:1/-1">
+      <h2>Firebase setup</h2>
+      <p>In the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase console</a> for kids-15b5a: enable Authentication → Sign-in method → Google, make sure a Cloud Firestore database exists, and add the domain that serves this page under Authentication → Settings → Authorized domains. Merge this rule into your existing Firestore rules (don't overwrite rules other apps rely on):</p>
+      <pre class="rules" id="rulesText">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/settings/documentSigner {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid
+        &amp;&amp; (request.method == 'get' || request.resource.size() &lt; 1048576);
+    }
+    // only needed for the optional signed-PDF backup
+    match /users/{uid}/signedDocs/{docId} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}
+
+// Storage rules (Firebase console → Storage → Rules), only for the optional backup
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/signed/{file} {
+      allow read, delete: if request.auth != null &amp;&amp; request.auth.uid == uid;
+      allow create, update: if request.auth != null &amp;&amp; request.auth.uid == uid
+        &amp;&amp; request.resource.contentType == 'application/pdf'
+        &amp;&amp; request.resource.size &lt; 50 * 1024 * 1024;
+    }
+  }
+}</pre>
+      <button id="copyRules">Copy rules</button>
+      <div class="notice">Serve this page from localhost or HTTPS — Google sign-in does not work from a file:// URL. The exported PDF carries a visual signature, not a certificate-based digital signature.</div>
+    </section>
+  </div>
+ </div>
+</main>
+
+<dialog id="stampDialog">
+  <div class="dlg-head"><h2 id="stampTitle">Create signature</h2><button id="stampClose" class="icon" aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div id="stampSignInHint" class="notice" style="margin:0 0 14px" hidden>Already saved one? <button id="stampSignIn" style="margin-left:6px">Sign in with Google</button></div>
+    <div class="tabs" role="tablist">
+      <button data-tab="draw" class="active">Draw</button><button data-tab="type">Type</button><button data-tab="upload">Upload</button>
+    </div>
+    <div data-pane="draw">
+      <canvas id="drawPad"></canvas>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <div class="row">
+          <label class="inline">Ink <select id="drawInk" style="width:auto"><option value="#14181f">Black</option><option value="#1b3a9c">Blue</option></select></label>
+          <label class="inline">Pen <select id="drawWidth" style="width:auto"><option value="2">Fine</option><option value="3" selected>Medium</option><option value="5">Bold</option></select></label>
+        </div>
+        <div class="row"><button id="drawUndo">Undo stroke</button><button id="drawClear">Clear</button></div>
+      </div>
+    </div>
+    <div data-pane="type" hidden>
+      <div class="two">
+        <div><label for="typeText">Your name</label><input id="typeText" maxlength="60" autocomplete="name"></div>
+        <div><label for="typeFont">Style</label><select id="typeFont"><option>Dancing Script</option><option>Great Vibes</option><option>Allura</option><option>Caveat</option></select></div>
+      </div>
+      <div class="field"><canvas id="typePreview"></canvas></div>
+      <label class="inline">Ink <select id="typeInk" style="width:auto"><option value="#14181f">Black</option><option value="#1b3a9c">Blue</option></select></label>
+    </div>
+    <div data-pane="upload" hidden>
+      <div class="uploadBox"><div><img id="uploadPreview" alt="" hidden><button id="uploadPick">Choose image…</button></div></div>
+      <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp,image/tiff,.tif,.tiff" hidden>
+      <div class="row" style="margin-top:10px">
+        <label class="inline"><input type="checkbox" id="uploadClean" checked> Remove paper background</label>
+        <label class="inline">Ink <select id="uploadInk" style="width:auto"><option value="original">Original</option><option value="#14181f">Black</option><option value="#1b3a9c">Blue</option></select></label>
+      </div>
+    </div>
+    <p id="stampMsg" class="muted" style="margin-top:10px"></p>
+  </div>
+  <div class="dlg-foot"><button id="stampCancel">Cancel</button><button id="stampSave" class="primary">Use this</button></div>
+</dialog>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
+<script>
+'use strict';
+// When this page is loaded inside the Microsoft sign-in pop-up, stop here: the main window reads the result.
+if (window.opener && window.opener !== window && /[#&?](code|error)=/.test(location.hash + location.search) && /state=/.test(location.hash + location.search)) {
+  document.body.innerHTML = '<p style="font:14px system-ui;padding:24px">Finishing Microsoft sign-in…</p>';
+  throw new Error('Microsoft sign-in pop-up');
+}
+/* ============================================================
+   Utilities
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), Math.max(lo, hi));
+const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const round1 = v => Math.round(v * 10) / 10;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+function hexToRgb(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); const n = m ? parseInt(m[1], 16) : 0; return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); }
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + str.length.toString(36); }
+function dataUrlBytes(url) { const b = atob(url.slice(url.indexOf(',') + 1)); const out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not decode image.')); im.src = src; }); }
+const isPng = s => typeof s === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s);
+
+/* ============================================================
+   Fonts. The first three map to fonts built into every PDF, so text in them
+   exports as real, selectable text. Others are rendered as a crisp image.
+   ============================================================ */
+const FONTS = [
+  { id: 'Helvetica', label: 'Helvetica / Arial', css: 'Arial, Helvetica, "Liberation Sans", sans-serif', std: ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'] },
+  { id: 'Times', label: 'Times New Roman', css: '"Times New Roman", Times, "Liberation Serif", serif', std: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'] },
+  { id: 'Courier', label: 'Courier New', css: '"Courier New", Courier, "Liberation Mono", monospace', std: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'] },
+  { id: 'Calibri', label: 'Calibri', css: 'Calibri, Carlito, "Segoe UI", sans-serif' },
+  { id: 'Cambria', label: 'Cambria', css: 'Cambria, Caladea, Georgia, serif' },
+  { id: 'Georgia', label: 'Georgia', css: 'Georgia, serif' },
+  { id: 'Verdana', label: 'Verdana', css: 'Verdana, sans-serif' },
+  { id: 'Tahoma', label: 'Tahoma', css: 'Tahoma, sans-serif' },
+  { id: 'Trebuchet MS', label: 'Trebuchet MS', css: '"Trebuchet MS", sans-serif' },
+  { id: 'Segoe UI', label: 'Segoe UI', css: '"Segoe UI", system-ui, sans-serif' },
+  { id: 'Palatino', label: 'Palatino', css: '"Palatino Linotype", Palatino, "Book Antiqua", serif' },
+  { id: 'Dancing Script', label: 'Dancing Script (handwriting)', css: '"Dancing Script", cursive' },
+  { id: 'Caveat', label: 'Caveat (handwriting)', css: 'Caveat, cursive' }
+];
+const FONT_BY_ID = Object.fromEntries(FONTS.map(f => [f.id, f]));
+const FONT_ALIASES = { 'Arial': 'Helvetica', 'Times New Roman': 'Times', 'Courier New': 'Courier', 'sans-serif': 'Helvetica', 'serif': 'Times', 'monospace': 'Courier', 'Palatino Linotype': 'Palatino' };
+const fontId = f => { f = FONT_ALIASES[f] || f; return FONT_BY_ID[f] ? f : 'Helvetica'; };
+const fontCss = (a, size = a.size) => `${a.italic ? 'italic ' : ''}${a.bold ? 'bold ' : ''}${size}px ${FONT_BY_ID[fontId(a.font)].css}`;
+const WINANSI_EXTRA = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+function winAnsiOK(s) { for (const ch of s) { const c = ch.codePointAt(0); if (c === 10 || (c >= 32 && c <= 126) || (c >= 160 && c <= 255) || WINANSI_EXTRA.includes(ch)) continue; return false; } return true; }
+const exportsAsVector = a => !!FONT_BY_ID[fontId(a.font)].std && winAnsiOK(a.text);
+
+for (const id of ['itemFont', 'defaultFont']) {
+  const sel = $(id);
+  const g1 = document.createElement('optgroup'); g1.label = 'Selectable text in the PDF';
+  const g2 = document.createElement('optgroup'); g2.label = 'Exported as image';
+  for (const f of FONTS) { const o = new Option(f.label, f.id); o.style.fontFamily = f.css; (f.std ? g1 : g2).append(o); }
+  sel.append(g1, g2);
+}
+
+const DATE_FORMATS = ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD', 'MMMM D, YYYY', 'MMM D, YYYY', 'D MMMM YYYY', 'DD.MM.YYYY'];
+for (const f of DATE_FORMATS) $('defaultDate').append(new Option(f, f));
+function formatDate(d, fmt) {
+  const M = d.toLocaleString('en-US', { month: 'long' });
+  const map = { YYYY: String(d.getFullYear()), MMMM: M, MMM: M.slice(0, 3), MM: String(d.getMonth() + 1).padStart(2, '0'), DD: String(d.getDate()).padStart(2, '0'), D: String(d.getDate()) };
+  return fmt.replace(/YYYY|MMMM|MMM|MM|DD|D/g, t => map[t]);
+}
+
+/* ============================================================
+   State
+   ============================================================ */
+const initialPrefs = () => ({ font: 'Helvetica', size: 12, color: '#172033', bold: false, italic: false, dateFormat: 'MM/DD/YYYY', signature: null, initials: null, archiveCloud: false, wordConverter: 'auto', msClientId: localStorage.getItem('signedit:msClientId') || '' });
+let prefs = initialPrefs();
+const S = {
+  pdf: null, srcBytes: null, editable: true, pages: [], items: [], selected: null,
+  zoomMode: 'width', zoom: 1, current: 0, busy: false,
+  history: [], future: [], lastKey: null, dirty: false,
+  fileName: '', fileKey: '', placing: null, editing: null, gesture: null, clipboard: null
+};
+const assets = new Map();   // asset id -> PNG data URL
+const images = new Map();   // asset id -> decoded HTMLImageElement
+const els = new Map();      // item id -> DOM element
+const PAD = 2, ASC = 0.8, LIMIT_STAMP = 400000;
+
+function addAsset(dataUrl) {
+  const id = 'a' + hash(dataUrl);
+  if (!assets.has(id)) { assets.set(id, dataUrl); loadImg(dataUrl).then(im => { images.set(id, im); for (const a of S.items) if (a.asset === id) drawItemEl(a); }).catch(() => {}); }
+  return id;
+}
+
+function status(msg, error = false) { $('statusText').textContent = msg; $('statusText').classList.toggle('error', error); }
+function settingsStatus(msg) { $('settingsMsg').textContent = msg; }
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+function showTab(which) {
+  const editor = which === 'editor';
+  if (!editor) { cancelPlace(); endEdit(); }
+  for (const t of ['editor', 'archive', 'settings']) { $(t).hidden = t !== which; $(t + 'Tab').classList.toggle('active', t === which); }
+  if (editor && S.pdf) requestAnimationFrame(() => relayout(true));
+  else if (which === 'settings') syncPrefsUI();
+  else if (which === 'archive') { renderArchive(); $('archQuery').focus(); }
+}
+$('editorTab').onclick = () => showTab('editor');
+$('archiveTab').onclick = () => showTab('archive');
+$('settingsTab').onclick = () => showTab('settings');
+
+function refreshButtons() {
+  const ready = !!S.pdf && !S.busy;
+  for (const b of $$('[data-place]')) b.disabled = !ready;
+  for (const id of ['exportBtn', 'zoomSel', 'zoomIn', 'zoomOut']) $(id).disabled = !ready;
+  $('openBtn').disabled = S.busy; $('emptyOpen').disabled = S.busy;
+  $('prevBtn').disabled = !ready || S.current === 0;
+  $('nextBtn').disabled = !ready || S.current >= S.pages.length - 1;
+  $('undoBtn').disabled = !ready || !S.history.length;
+  $('redoBtn').disabled = !ready || !S.future.length;
+  document.body.classList.toggle('busy', S.busy);
+  $('pageCount').textContent = S.pages.length ? `${S.current + 1} / ${S.pages.length}` : '0 / 0';
+  $('statusRight').textContent = S.pdf ? `${Math.round(S.zoom * 100)}% · ${S.items.length} item${S.items.length === 1 ? '' : 's'}${S.editable ? '' : ' · locked PDF'}` : 'Browser workspace';
+}
+function setBusy(v) { S.busy = v; refreshButtons(); }
+
+/* ============================================================
+   History (undo/redo) and drafts
+   ============================================================ */
+const snapshot = () => JSON.stringify(S.items);
+function checkpoint(key = null) {
+  if (key && key === S.lastKey) return;
+  S.history.push(snapshot()); if (S.history.length > 80) S.history.shift();
+  S.future = []; S.lastKey = key; S.dirty = true; scheduleDraft(); refreshButtons();
+}
+function restore(s) {
+  S.items = JSON.parse(s); S.lastKey = null; S.dirty = true;
+  if (!S.items.some(i => i.id === S.selected)) S.selected = null;
+  renderAllItems(); refreshInspector(); refreshButtons(); scheduleDraft();
+}
+function undo() { endEdit(); if (!S.history.length || S.busy) return; S.future.push(snapshot()); restore(S.history.pop()); }
+function redo() { endEdit(); if (!S.future.length || S.busy) return; S.history.push(snapshot()); restore(S.future.pop()); }
+$('undoBtn').onclick = undo; $('redoBtn').onclick = redo;
+
+// Drafts live in sessionStorage: they survive an accidental reload but are gone when the tab closes.
+let draftTimer = null;
+function scheduleDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 700); }
+function saveDraft() {
+  if (!S.fileKey) return;
+  const key = 'signedit:draft:' + S.fileKey;
+  try {
+    if (!S.items.length) { sessionStorage.removeItem(key); return; }
+    const used = {}; for (const a of S.items) if (a.asset) used[a.asset] = assets.get(a.asset);
+    sessionStorage.setItem(key, JSON.stringify({ v: 2, t: Date.now(), items: S.items, assets: used }));
+  } catch { /* quota: drafts are best effort */ }
+}
+function readDraft(key) {
+  try { const d = JSON.parse(sessionStorage.getItem('signedit:draft:' + key) || 'null'); return d && d.v === 2 && Array.isArray(d.items) && d.items.length ? d : null; } catch { return null; }
+}
+window.addEventListener('beforeunload', e => { if (S.dirty && S.items.length) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ============================================================
+   Item model & drawing
+   ============================================================ */
+const itemById = id => S.items.find(i => i.id === id);
+const chosen = () => itemById(S.selected);
+
+function wrapText(measure, str, width) {
+  const out = [];
+  for (const para of String(str).replace(/\r/g, '').replace(/\t/g, '    ').split('\n')) {
+    if (!para) { out.push(''); continue; }
+    let line = '';
+    for (const word of para.split(/(\s+)/)) {
+      if (!word) continue;
+      if (measure(line + word) <= width) { line += word; continue; }
+      if (line.trim()) { out.push(line.trimEnd()); line = ''; }
+      if (/^\s+$/.test(word)) continue;
+      for (const ch of Array.from(word)) { if (line && measure(line + ch) > width) { out.push(line); line = ''; } line += ch; }
+    }
+    out.push(line.trimEnd());
+  }
+  return out;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+function layoutText(a) {
+  measureCtx.font = fontCss(a);
+  const m = s => measureCtx.measureText(s).width;
+  const lh = a.size * (a.lineHeight || 1.2);
+  const raw = wrapText(m, a.text, Math.max(1, a.w - PAD * 2));
+  const lines = raw.map((t, n) => {
+    const w = m(t);
+    return { text: t, w, x: a.align === 'center' ? a.x + a.w / 2 - w / 2 : a.align === 'right' ? a.x + a.w - PAD - w : a.x + PAD, y: a.y + PAD + n * lh + (lh - a.size) / 2 + a.size * ASC };
+  });
+  return { lines, height: raw.length * lh + PAD * 2 };
+}
+function markPoints(a) {
+  const P = (u, v) => [a.x + u * a.w, a.y + v * a.h];
+  if (a.shape === 'cross') return [[P(.16, .16), P(.84, .84)], [P(.84, .16), P(.16, .84)]];
+  return [[P(.12, .55), P(.4, .82), P(.9, .16)]];
+}
+function drawItem(ctx, a, opts = {}) {
+  ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
+  let clipped = false;
+  if (a.type === 'image') {
+    const im = images.get(a.asset);
+    if (im) { ctx.globalAlpha = a.opacity ?? 1; ctx.drawImage(im, a.x, a.y, a.w, a.h); }
+  } else if (a.type === 'mark') {
+    ctx.strokeStyle = a.color; ctx.lineWidth = a.stroke; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const path of markPoints(a)) { ctx.beginPath(); path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+  } else {
+    if (a.bg && !opts.noBg) { ctx.fillStyle = a.bg; ctx.fillRect(a.x, a.y, a.w, a.h); }
+    if (a.text) {
+      const L = layoutText(a);
+      ctx.font = fontCss(a); ctx.fillStyle = a.color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      for (const l of L.lines) ctx.fillText(l.text, l.x, l.y);
+      clipped = L.height > a.h + 0.5;
+    }
+  }
+  ctx.restore();
+  return clipped;
+}
+function fitText(a) { // grow-only so typing never hides text
+  if (a.type !== 'text' || !a.text) return;
+  const need = layoutText(a).height, p = S.pages[a.page];
+  if (need > a.h) { a.h = Math.min(need, p.h); if (a.y + a.h > p.h) a.y = Math.max(0, p.h - a.h); }
+}
+function constrain(a) { const p = S.pages[a.page]; a.w = clamp(a.w, 2, p.w); a.h = clamp(a.h, 2, p.h); a.x = clamp(a.x, 0, p.w - a.w); a.y = clamp(a.y, 0, p.h - a.h); }
+
+/* Building new items */
+function textDefaults() { return { font: fontId(prefs.font), size: prefs.size, color: prefs.color, bold: prefs.bold, italic: prefs.italic, align: 'left', lineHeight: 1.2, bg: null }; }
+function makeItem(kind, page, px, py) {
+  const p = S.pages[page]; let a = { id: uid(), page };
+  if (kind === 'signature' || kind === 'initials') {
+    const asset = addAsset(prefs[kind]); const im = images.get(asset);
+    const ratio = im ? im.naturalWidth / im.naturalHeight : 3;
+    const w = Math.min(kind === 'signature' ? 170 : 64, p.w * .5, p.h * .3 * ratio);
+    Object.assign(a, { type: 'image', kind, asset, ratio, opacity: 1, w, h: w / ratio, x: px - w / 2, y: py - w / ratio / 2 });
+  } else if (kind === 'check' || kind === 'cross') {
+    const s = Math.max(12, prefs.size * 1.3);
+    Object.assign(a, { type: 'mark', kind, shape: kind, color: prefs.color, stroke: Math.max(1.2, s * .11), w: s, h: s, x: px - s / 2, y: py - s / 2 });
+  } else if (kind === 'whiteout') {
+    Object.assign(a, { type: 'text', kind, text: '', ...textDefaults(), bg: '#ffffff', w: 120, h: 22, x: px - 60, y: py - 11 });
+  } else {
+    const t = textDefaults(), text = kind === 'date' ? formatDate(new Date(), prefs.dateFormat) : '';
+    Object.assign(a, { type: 'text', kind, text, ...t, x: px - PAD, y: py - PAD - t.size * t.lineHeight / 2, h: t.size * t.lineHeight + PAD * 2 });
+    if (kind === 'date') { measureCtx.font = fontCss(a); a.w = Math.ceil(measureCtx.measureText(text).width + PAD * 2 + 3); }
+    else a.w = Math.min(220, p.w - Math.max(0, a.x));
+  }
+  constrain(a);
+  return a;
+}
+const KIND_LABEL = { signature: 'Signature', initials: 'Initials', text: 'Text box', date: 'Date', check: 'Check mark', cross: 'Cross mark', whiteout: 'White-out', image: 'Image' };
+const labelOf = a => KIND_LABEL[a.kind] || (a.type === 'text' ? 'Text box' : a.type === 'mark' ? 'Mark' : 'Image');
+
+/* ============================================================
+   Page layout and lazy rendering (continuous scroll)
+   ============================================================ */
+const work = $('work'), pagesHost = $('pages');
+let io = null, thumbIO = null;
+
+function computeZoom() {
+  if (!S.pages.length) return 1;
+  const maxW = Math.max(...S.pages.map(p => p.w));
+  const availW = work.clientWidth - 48;
+  if (S.zoomMode === 'width') return clamp(availW / maxW, .1, 4);
+  if (S.zoomMode === 'page') { const p = S.pages[S.current]; return clamp(Math.min(availW / p.w, (work.clientHeight - 48) / p.h), .1, 4); }
+  return S.zoom;
+}
+function pageTop(i) { return S.pages[i].el.getBoundingClientRect().top - work.getBoundingClientRect().top + work.scrollTop; }
+
+function buildPages() {
+  io?.disconnect(); thumbIO?.disconnect(); pagesHost.replaceChildren(); $('thumbs').replaceChildren(); els.clear();
+  io = new IntersectionObserver(entries => {
+    for (const e of entries) { const p = S.pages[+e.target.dataset.page]; if (!p) continue; p.visible = e.isIntersecting; e.isIntersecting ? renderBase(p) : releaseBase(p); }
+  }, { root: work, rootMargin: '800px 0px' });
+  thumbIO = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { renderThumb(S.pages[+e.target.dataset.page]); thumbIO.unobserve(e.target); }
+  }, { root: document.querySelector('.side'), rootMargin: '300px 0px' });
+  S.pages.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 'paper'; el.dataset.page = i;
+    const base = document.createElement('canvas'); base.className = 'base';
+    const hits = document.createElement('div'); hits.className = 'hits';
+    const no = document.createElement('span'); no.className = 'pgno'; no.textContent = `Page ${i + 1}`;
+    el.append(base, hits, no); pagesHost.append(el);
+    const t = document.createElement('button'); t.className = 'thumb'; t.dataset.page = i; t.title = `Go to page ${i + 1}`;
+    const tc = document.createElement('canvas'); const tw = 116, th = Math.round(tw * p.h / p.w); tc.style.width = tw + 'px'; tc.style.height = th + 'px';
+    const cnt = document.createElement('span'); cnt.className = 'count'; cnt.hidden = true;
+    t.append(tc, document.createTextNode(String(i + 1)), cnt); t.onclick = () => gotoPage(i);
+    $('thumbs').append(t);
+    Object.assign(p, { el, base, hits, thumb: t, thumbCanvas: tc, countEl: cnt, rendered: 0, task: null, visible: false });
+    io.observe(el); thumbIO.observe(t);
+  });
+}
+function relayout(keepPosition = true) {
+  if (!S.pdf) return;
+  const cur = S.current, oldZoom = S.zoom;
+  const frac = keepPosition && S.pages[cur]?.el ? (work.scrollTop - pageTop(cur)) / (S.pages[cur].h * oldZoom) : 0;
+  S.zoom = computeZoom();
+  for (const p of S.pages) { p.el.style.width = p.w * S.zoom + 'px'; p.el.style.height = p.h * S.zoom + 'px'; }
+  if (keepPosition) work.scrollTop = pageTop(cur) + frac * S.pages[cur].h * S.zoom;
+  for (const p of S.pages) if (p.visible) renderBase(p);
+  for (const a of S.items) drawItemEl(a);
+  if (S.editing) styleEditor();
+  syncZoomUI(); refreshButtons();
+}
+async function renderBase(p) {
+  if (p.rendered === S.zoom && (p.task || p.base.width > 1)) return;
+  if (p.task) { try { p.task.cancel(); await p.task.promise; } catch { } p.task = null; }
+  const zoom = S.zoom; let scale = zoom * dpr();
+  const vp0 = p.ref.getViewport({ scale: 1 });
+  const maxPx = 16e6; if (vp0.width * vp0.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (vp0.width * vp0.height));
+  const vp = p.ref.getViewport({ scale });
+  const canvas = document.createElement('canvas'); canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+  const task = p.ref.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+  p.task = task; p.rendered = zoom;
+  try {
+    await task.promise;
+    if (p.task !== task) return;
+    // swap in the finished render to avoid flashing a blank page
+    p.base.width = canvas.width; p.base.height = canvas.height; p.base.getContext('2d').drawImage(canvas, 0, 0);
+    canvas.width = canvas.height = 0; p.task = null;
+  } catch (e) {
+    if (p.task === task) { p.task = null; p.rendered = 0; }
+    if (e?.name !== 'RenderingCancelledException') status('Render failed: ' + e.message, true);
+  }
+}
+function releaseBase(p) {
+  if (p.task) { try { p.task.cancel(); } catch { } p.task = null; }
+  p.base.width = p.base.height = 0; p.rendered = 0;
+}
+async function renderThumb(p) {
+  if (!p || p.thumbDone) return; p.thumbDone = true;
+  try {
+    const vp = p.ref.getViewport({ scale: 116 / p.w * dpr() });
+    p.thumbCanvas.width = Math.ceil(vp.width); p.thumbCanvas.height = Math.ceil(vp.height);
+    await p.ref.render({ canvasContext: p.thumbCanvas.getContext('2d'), viewport: vp }).promise;
+  } catch { p.thumbDone = false; }
+}
+function updateThumbCounts() {
+  const counts = new Array(S.pages.length).fill(0); for (const a of S.items) counts[a.page]++;
+  S.pages.forEach((p, i) => { p.countEl.hidden = !counts[i]; p.countEl.textContent = counts[i]; });
+}
+let scrollRAF = 0;
+work.addEventListener('scroll', () => { if (scrollRAF) return; scrollRAF = requestAnimationFrame(() => { scrollRAF = 0; trackCurrent(); }); });
+function trackCurrent() {
+  if (!S.pages.length) return;
+  const mid = work.getBoundingClientRect().top + work.clientHeight * 0.35;
+  let cur = 0; S.pages.forEach((p, i) => { if (p.el.getBoundingClientRect().top <= mid) cur = i; });
+  if (cur !== S.current) { S.current = cur; for (const p of S.pages) p.thumb.classList.toggle('active', p === S.pages[cur]); S.pages[cur].thumb.scrollIntoView({ block: 'nearest' }); refreshButtons(); }
+}
+function gotoPage(i) {
+  if (i < 0 || i >= S.pages.length) return;
+  S.current = i; work.scrollTo({ top: pageTop(i) - 16, behavior: 'smooth' });
+  for (const p of S.pages) p.thumb.classList.toggle('active', p === S.pages[i]); refreshButtons();
+}
+$('prevBtn').onclick = () => gotoPage(S.current - 1);
+$('nextBtn').onclick = () => gotoPage(S.current + 1);
+
+/* Zoom */
+const ZSTEPS = [.25, .33, .5, .67, .75, .9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+function setZoom(mode, value) { S.zoomMode = mode; if (mode === 'custom') S.zoom = clamp(value, .1, 4); relayout(true); }
+function syncZoomUI() {
+  const sel = $('zoomSel'), c = $('zoomCustom');
+  if (S.zoomMode === 'width' || S.zoomMode === 'page') { sel.value = S.zoomMode; c.hidden = true; return; }
+  const match = [...sel.options].find(o => Math.abs(Number(o.value) - S.zoom) < 1e-3);
+  if (match) { sel.value = match.value; c.hidden = true; } else { c.textContent = Math.round(S.zoom * 100) + '%'; c.hidden = false; sel.value = 'custom'; }
+}
+$('zoomSel').onchange = e => { const v = e.target.value; if (v === 'width' || v === 'page') setZoom(v); else if (v !== 'custom') setZoom('custom', Number(v)); };
+$('zoomIn').onclick = () => setZoom('custom', ZSTEPS.find(z => z > S.zoom + 1e-3) || 4);
+$('zoomOut').onclick = () => setZoom('custom', [...ZSTEPS].reverse().find(z => z < S.zoom - 1e-3) || .25);
+work.addEventListener('wheel', e => {
+  if (!(e.ctrlKey || e.metaKey) || !S.pdf) return;
+  e.preventDefault(); setZoom('custom', S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+}, { passive: false });
+let roTimer; new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(() => { if (S.pdf && !$('editor').hidden && S.zoomMode !== 'custom') relayout(true); }, 120); }).observe(work);
+
+/* ============================================================
+   Item elements
+   ============================================================ */
+function makeEl(a) {
+  const el = document.createElement('div'); el.className = 'item'; el.dataset.id = a.id; el.setAttribute('role', 'button');
+  el.append(document.createElement('canvas'));
+  for (const h of ['nw', 'ne', 'sw', 'se']) { const s = document.createElement('span'); s.className = 'handle h-' + h; s.dataset.handle = h; el.append(s); }
+  els.set(a.id, el); return el;
+}
+function drawItemEl(a) {
+  const el = els.get(a.id); if (!el) return;
+  const z = S.zoom;
+  el.style.cssText = `left:${a.x * z}px;top:${a.y * z}px;width:${a.w * z}px;height:${a.h * z}px`;
+  el.classList.toggle('selected', a.id === S.selected);
+  el.title = labelOf(a); el.setAttribute('aria-label', labelOf(a));
+  const c = el.firstChild, sc = z * dpr();
+  const cw = Math.max(1, Math.min(4096, Math.ceil(a.w * sc))), ch = Math.max(1, Math.min(4096, Math.ceil(a.h * sc)));
+  if (c.width !== cw) c.width = cw; if (c.height !== ch) c.height = ch;
+  const ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch);
+  ctx.setTransform(cw / a.w, 0, 0, ch / a.h, -a.x * cw / a.w, -a.y * ch / a.h);
+  const clipped = drawItem(ctx, a);
+  if (a.id === S.selected) $('textOverflow').hidden = !clipped;
+}
+function renderPageItems(i) {
+  const p = S.pages[i]; if (!p) return;
+  for (const el of $$('.item', p.hits)) el.remove();
+  for (const a of S.items) if (a.page === i) { const el = els.get(a.id) || makeEl(a); p.hits.append(el); drawItemEl(a); }
+}
+function renderAllItems() {
+  const live = new Set(S.items.map(a => a.id));
+  for (const id of [...els.keys()]) if (!live.has(id)) { els.get(id).remove(); els.delete(id); }
+  S.pages.forEach((_, i) => renderPageItems(i));
+  updateThumbCounts();
+}
+function select(id) {
+  if (S.editing && S.editing.id !== id) endEdit();
+  const prev = S.selected; S.selected = id;
+  for (const x of [prev, id]) { const el = els.get(x); if (el) el.classList.toggle('selected', x === id); }
+  const a = chosen(); if (a) drawItemEl(a);
+  S.lastKey = null; refreshInspector();
+}
+
+/* ============================================================
+   Placing items (click-to-place with ghost preview)
+   ============================================================ */
+let ghost = null;
+function beginPlace(kind) {
+  if (!S.pdf || S.busy) return;
+  if (S.placing?.kind === kind) { cancelPlace(); return; }
+  if ((kind === 'signature' || kind === 'initials') && !prefs[kind]) { openStampDialog(kind, () => beginPlace(kind)); return; }
+  endEdit(); cancelPlace();
+  S.placing = { kind };
+  document.body.classList.add('placing');
+  for (const b of $$('[data-place]')) b.classList.toggle('active', b.dataset.place === kind);
+  status(`Click on the page to place the ${KIND_LABEL[kind].toLowerCase()}. Press Esc to cancel.`);
+}
+function cancelPlace() {
+  if (!S.placing) return;
+  S.placing = null; document.body.classList.remove('placing'); ghost?.remove(); ghost = null;
+  for (const b of $$('[data-place]')) b.classList.remove('active');
+}
+for (const b of $$('[data-place]')) b.onclick = () => beginPlace(b.dataset.place);
+function pagePoint(e) {
+  const paper = e.target.closest?.('.paper'); if (!paper) return null;
+  const i = +paper.dataset.page, r = paper.getBoundingClientRect();
+  return { page: i, x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom };
+}
+function placeAt(kind, pt, sticky = false) {
+  checkpoint();
+  const a = makeItem(kind, pt.page, pt.x, pt.y);
+  S.items.push(a); renderPageItems(pt.page); updateThumbCounts(); select(a.id); refreshButtons();
+  if (!sticky) cancelPlace();
+  if (a.type === 'text' && !a.text && !a.bg) startEdit(a, true);
+  else status(`${labelOf(a)} added. Drag to move; use the corners to resize.`);
+}
+pagesHost.addEventListener('pointermove', e => {
+  if (!S.placing || e.pointerType !== 'mouse') { if (ghost) ghost.hidden = true; return; }
+  const pt = pagePoint(e); if (!pt) { if (ghost) ghost.hidden = true; return; }
+  if (S.placing.kind === 'signature' || S.placing.kind === 'initials') addAsset(prefs[S.placing.kind]);
+  const a = makeItem(S.placing.kind, pt.page, pt.x, pt.y);
+  if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ghost'; }
+  const hits = S.pages[pt.page].hits; if (ghost.parentNode !== hits) hits.append(ghost);
+  ghost.hidden = false; const z = S.zoom;
+  ghost.style.cssText = `left:${a.x * z}px;top:${a.y * z}px;width:${a.w * z}px;height:${a.h * z}px`;
+});
+pagesHost.addEventListener('pointerleave', () => { if (ghost) ghost.hidden = true; });
+pagesHost.addEventListener('click', e => {
+  if (!S.placing || S.busy) return;
+  const pt = pagePoint(e); if (!pt) return;
+  placeAt(S.placing.kind, pt, e.shiftKey);
+});
+pagesHost.addEventListener('dblclick', e => {
+  if (S.placing || S.busy) return;
+  const el = e.target.closest('.item');
+  if (el) { const a = itemById(el.dataset.id); if (a?.type === 'text') startEdit(a); return; }
+  const pt = pagePoint(e); if (pt) placeAt('text', pt);
+});
+
+/* ============================================================
+   Dragging and resizing
+   ============================================================ */
+pagesHost.addEventListener('pointerdown', e => {
+  if (S.busy || S.placing || e.button !== 0) return;
+  const el = e.target.closest('.item');
+  if (!el) { if (e.target.closest('.paper')) { endEdit(); select(null); } return; }
+  if (S.editing?.id === el.dataset.id && e.target.tagName === 'TEXTAREA') return;
+  const a = itemById(el.dataset.id); if (!a) return;
+  e.preventDefault();
+  if (S.selected !== a.id) select(a.id);
+  S.gesture = { id: a.id, pid: e.pointerId, sx: e.clientX, sy: e.clientY, x: a.x, y: a.y, w: a.w, h: a.h, handle: e.target.dataset.handle || null, changed: false };
+  pagesHost.setPointerCapture(e.pointerId);
+});
+pagesHost.addEventListener('pointermove', e => {
+  const g = S.gesture; if (!g || e.pointerId !== g.pid) return;
+  const a = itemById(g.id); if (!a) return;
+  const dx = (e.clientX - g.sx) / S.zoom, dy = (e.clientY - g.sy) / S.zoom;
+  if (!g.changed && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 3) return;
+  if (!g.changed) { endEdit(); checkpoint(); g.changed = true; }
+  const p = S.pages[a.page];
+  if (!g.handle) { a.x = g.x + dx; a.y = g.y + dy; constrain(a); }
+  else {
+    const h = g.handle, W = h.includes('w'), N = h.includes('n');
+    let nw = g.w + (W ? -dx : dx), nh = g.h + (N ? -dy : dy);
+    const maxW = W ? g.x + g.w : p.w - g.x, maxH = N ? g.y + g.h : p.h - g.y;
+    if (a.type === 'image' || a.type === 'mark') {
+      const r = a.type === 'image' ? a.ratio : g.w / g.h;
+      if (Math.abs(nw - g.w) / g.w >= Math.abs(nh - g.h) / g.h) nh = nw / r; else nw = nh * r;
+      nw = clamp(nw, 6, Math.min(maxW, maxH * r)); nh = nw / r;
+    } else { nw = clamp(nw, 8, maxW); nh = clamp(nh, 6, maxH); }
+    a.w = nw; a.h = nh; a.x = W ? g.x + g.w - nw : g.x; a.y = N ? g.y + g.h - nh : g.y;
+  }
+  drawItemEl(a); refreshGeometry(a);
+});
+const endGesture = e => {
+  const g = S.gesture; if (!g || (e && e.pointerId !== g.pid)) return;
+  S.gesture = null;
+  const a = itemById(g.id);
+  if (a && g.changed && g.handle && a.type === 'text') { fitText(a); drawItemEl(a); refreshGeometry(a); }
+};
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pagesHost.addEventListener(ev, endGesture);
+
+/* ============================================================
+   Inline text editing
+   ============================================================ */
+function styleEditor() {
+  const ed = S.editing; if (!ed) return; const a = itemById(ed.id); if (!a) return; const z = S.zoom;
+  Object.assign(ed.ta.style, { font: fontCss(a, a.size * z), lineHeight: a.size * a.lineHeight * z + 'px', padding: PAD * z + 'px', color: a.color, textAlign: a.align, background: a.bg || 'transparent' });
+}
+function startEdit(a, fresh = false) {
+  if (a.type !== 'text') return;
+  if (S.editing?.id === a.id) return;
+  endEdit(); if (S.selected !== a.id) select(a.id);
+  const el = els.get(a.id); if (!el) return;
+  const ta = document.createElement('textarea'); ta.className = 'inline-edit'; ta.value = a.text; ta.spellcheck = true;
+  ta.setAttribute('aria-label', 'Text box contents');
+  el.append(ta); el.classList.add('editing');
+  S.editing = { id: a.id, ta, fresh, snap: snapshot(), pushed: fresh, orig: a.text };
+  styleEditor();
+  ta.addEventListener('input', () => {
+    const ed = S.editing; if (!ed) return;
+    if (!ed.pushed) { S.history.push(ed.snap); S.future = []; ed.pushed = true; S.dirty = true; }
+    a.text = ta.value; fitText(a); drawItemEl(a); refreshGeometry(a); $('itemText').value = a.text; scheduleDraft(); refreshButtons();
+  });
+  ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); endEdit(); } });
+  ta.addEventListener('blur', () => setTimeout(() => { if (S.editing?.ta === ta) endEdit(); }, 0));
+  ta.addEventListener('pointerdown', e => e.stopPropagation());
+  requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+  status('Typing… press Esc or click outside when done.');
+}
+function endEdit() {
+  const ed = S.editing; if (!ed) return;
+  S.editing = null; ed.ta.remove();
+  const el = els.get(ed.id); el?.classList.remove('editing');
+  const a = itemById(ed.id);
+  if (a && ed.fresh && !a.text.trim() && !a.bg) { // empty new text box: discard silently
+    S.items = S.items.filter(i => i !== a); S.history.pop(); if (S.selected === a.id) S.selected = null;
+    renderAllItems(); refreshInspector(); refreshButtons(); status('Ready.'); return;
+  }
+  if (a) drawItemEl(a);
+  refreshButtons(); status('Ready.');
+}
+
+/* ============================================================
+   Inspector
+   ============================================================ */
+function refreshGeometry(a) { for (const [id, k] of [['itemX', 'x'], ['itemY', 'y'], ['itemW', 'w'], ['itemH', 'h']]) if (document.activeElement !== $(id)) $(id).value = round1(a[k]); }
+function refreshInspector() {
+  const a = chosen();
+  $('noSelection').hidden = !!a; $('properties').hidden = !a;
+  if (!a) return;
+  $('itemTitle').textContent = labelOf(a);
+  $('textFields').hidden = a.type !== 'text'; $('imageFields').hidden = a.type !== 'image'; $('markFields').hidden = a.type !== 'mark';
+  refreshGeometry(a);
+  const tag = $('exportTag');
+  if (a.type === 'text') {
+    if (document.activeElement !== $('itemText')) $('itemText').value = a.text;
+    $('itemFont').value = fontId(a.font); $('itemSize').value = a.size; $('itemLH').value = a.lineHeight; $('itemColor').value = a.color;
+    $('boldBtn').setAttribute('aria-pressed', !!a.bold); $('italicBtn').setAttribute('aria-pressed', !!a.italic);
+    for (const b of $$('[data-align]')) b.setAttribute('aria-pressed', b.dataset.align === a.align);
+    $('bgOn').checked = !!a.bg; $('bgColor').value = a.bg || '#ffffff'; $('bgColor').disabled = !a.bg;
+    const vec = !a.text || exportsAsVector(a);
+    tag.hidden = false; tag.className = 'tag' + (vec ? '' : ' img');
+    tag.textContent = vec ? 'Selectable text' : 'Exports as image';
+    tag.title = vec ? 'This text stays real, searchable text in the exported PDF.' : (FONT_BY_ID[fontId(a.font)].std ? 'Contains characters outside the built-in PDF fonts, so it is embedded as a high-resolution image.' : 'This font is not built into PDF readers, so the text is embedded as a high-resolution image. Choose Helvetica, Times or Courier for selectable text.');
+  } else if (a.type === 'image') { $('opacity').value = a.opacity; tag.hidden = true; }
+  else { $('markColor').value = a.color; $('markStroke').value = round1(a.stroke); tag.hidden = true; }
+  drawItemEl(a);
+}
+function edit(key, mutate) { // coalesced edit of the selected item
+  const a = chosen(); if (!a || S.busy) return;
+  checkpoint(key); mutate(a); if (a.type === 'text') fitText(a); constrain(a); drawItemEl(a); refreshInspector(); if (S.editing) styleEditor();
+}
+$('itemText').addEventListener('input', e => edit('text:' + S.selected, a => { a.text = e.target.value; }));
+$('itemText').addEventListener('blur', () => S.lastKey = null);
+$('itemFont').onchange = e => edit(null, a => { a.font = fontId(e.target.value); });
+$('itemSize').onchange = e => edit(null, a => { a.size = clamp(num(e.target.value, a.size), 4, 200); });
+$('itemLH').onchange = e => edit(null, a => { a.lineHeight = clamp(num(e.target.value, a.lineHeight), .8, 3); });
+$('itemColor').addEventListener('input', e => edit('color:' + S.selected, a => { a.color = e.target.value; }));
+$('boldBtn').onclick = () => edit(null, a => { a.bold = !a.bold; });
+$('italicBtn').onclick = () => edit(null, a => { a.italic = !a.italic; });
+for (const b of $$('[data-align]')) b.onclick = () => edit(null, a => { a.align = b.dataset.align; });
+$('bgOn').onchange = e => edit(null, a => { a.bg = e.target.checked ? $('bgColor').value : null; });
+$('bgColor').addEventListener('input', e => edit('bg:' + S.selected, a => { if (a.bg) a.bg = e.target.value; }));
+$('opacity').addEventListener('input', e => edit('op:' + S.selected, a => { a.opacity = clamp(num(e.target.value, 1), .1, 1); }));
+$('markColor').addEventListener('input', e => edit('mc:' + S.selected, a => { a.color = e.target.value; }));
+$('markStroke').onchange = e => edit(null, a => { a.stroke = clamp(num(e.target.value, a.stroke), .5, 20); });
+for (const [id, k] of [['itemX', 'x'], ['itemY', 'y'], ['itemW', 'w'], ['itemH', 'h']]) $(id).onchange = () => edit(null, a => {
+  const v = num($(id).value, a[k]);
+  if (k === 'x' || k === 'y') { a[k] = v; return; }
+  if (a.type === 'image') { const w = k === 'w' ? v : v * a.ratio; a.w = w; a.h = w / a.ratio; }
+  else a[k] = Math.max(2, v);
+});
+
+function deleteItem() { const a = chosen(); if (!a || S.busy) return; endEdit(); checkpoint(); S.items = S.items.filter(i => i !== a); S.selected = null; renderAllItems(); refreshInspector(); refreshButtons(); }
+function duplicate(a = chosen(), page = a?.page, offset = 12) {
+  if (!a) return null; const b = { ...a, id: uid(), page, x: a.x + offset, y: a.y + offset }; constrain(b); S.items.push(b); return b;
+}
+$('deleteBtn').onclick = deleteItem;
+$('duplicateBtn').onclick = () => { const a = chosen(); if (!a) return; checkpoint(); const b = duplicate(a); renderPageItems(b.page); updateThumbCounts(); select(b.id); refreshButtons(); };
+$('allPagesBtn').onclick = () => {
+  const a = chosen(); if (!a || S.pages.length < 2) return; checkpoint();
+  let n = 0; S.pages.forEach((p, i) => { if (i !== a.page) { duplicate(a, i, 0); n++; } });
+  renderAllItems(); refreshButtons(); status(`Copied to ${n} other page${n === 1 ? '' : 's'}.`);
+};
+$('frontBtn').onclick = () => { const a = chosen(); if (!a) return; checkpoint(); S.items = S.items.filter(i => i !== a); S.items.push(a); renderPageItems(a.page); };
+$('backBtn').onclick = () => { const a = chosen(); if (!a) return; checkpoint(); S.items = S.items.filter(i => i !== a); S.items.unshift(a); renderPageItems(a.page); };
+
+/* ============================================================
+   Keyboard
+   ============================================================ */
+window.addEventListener('keydown', e => {
+  if ($('editor').hidden || S.busy || $('stampDialog').open) return;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (e.key === 'Escape') { if (S.placing) cancelPlace(); else if (!typing) select(null); return; }
+  if (typing) return;
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && (k === '=' || k === '+')) { e.preventDefault(); $('zoomIn').click(); return; }
+  if (mod && k === '-') { e.preventDefault(); $('zoomOut').click(); return; }
+  if (!S.pdf) return;
+  const a = chosen();
+  if (mod && k === 'c' && a) { S.clipboard = JSON.stringify(a); status('Copied. Press Ctrl+V to paste on the current page.'); return; }
+  if (mod && k === 'v' && S.clipboard) { e.preventDefault(); checkpoint(); const src = JSON.parse(S.clipboard); const b = duplicate(src, S.current, src.page === S.current ? 12 : 0); S.clipboard = JSON.stringify(b); renderPageItems(b.page); updateThumbCounts(); select(b.id); refreshButtons(); return; }
+  if (mod && k === 'd' && a) { e.preventDefault(); $('duplicateBtn').click(); return; }
+  if (!mod && k === 't') { beginPlace('text'); return; }
+  if (!a) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteItem(); return; }
+  if (e.key === 'Enter' && a.type === 'text') { e.preventDefault(); startEdit(a); return; }
+  const step = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (d) { e.preventDefault(); edit('nudge:' + a.id, x => { x.x += d[0]; x.y += d[1]; }); }
+});
+
+/* ============================================================
+   Opening files
+   ============================================================ */
+/* ---------- Word documents: converted to PDF by Microsoft Word itself ----------
+   Two converters, both producing Word's exact pagination, headers, footers and page numbers with real text:
+   - "Word on this PC": word-to-pdf-helper.ps1 drives the installed copy of Word on localhost.
+   - "Word Online": the file is put in your OneDrive briefly, converted by Microsoft Graph, then deleted. */
+const WORD_EXTS = ['docx', 'doc', 'docm', 'dotx', 'dot', 'rtf', 'odt'];
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'tif', 'tiff', 'webp'];
+const helperPort = () => { const v = parseInt(localStorage.getItem('signedit:wordPort'), 10); return v >= 1024 && v <= 65535 ? v : 17321; };
+const helperUrl = path => `http://localhost:${helperPort()}${path}`;
+let helperState = { ok: false, checked: false, word: false, msg: '' };
+async function checkHelper() {
+  try {
+    const r = await fetch(helperUrl('/health'), { signal: AbortSignal.timeout(2000), cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(j.error || `HTTP ${r.status}`);
+    helperState = { ok: j.app === 'signedit-word', checked: true, word: !!j.wordInstalled, msg: j.wordInstalled ? 'Connected — Word on this PC is ready.' : 'The helper is running, but Microsoft Word was not found on this PC.' };
+  } catch (e) {
+    helperState = { ok: false, checked: true, word: false, msg: e.name === 'TimeoutError' || e instanceof TypeError ? `Not running on port ${helperPort()}, or this site isn't in its -AllowedOrigin list.` : e.message };
+  }
+  wordSettingsUI(); return helperState;
+}
+async function wordToPdf(file) {
+  status(`Converting ${file.name} with Word on this PC…`);
+  let r;
+  try {
+    r = await fetch(helperUrl('/convert'), { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) }, signal: AbortSignal.timeout(180000) });
+  } catch (e) {
+    await checkHelper();
+    throw Error(e.name === 'TimeoutError' ? 'Word took too long to convert this file.' : 'The Word helper on this PC is not reachable. Start word-to-pdf-helper.ps1 (Settings → Word documents), then open the file again.');
+  }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw Error(j.error || `Word helper error (HTTP ${r.status}).`); }
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+/* Word Online via Microsoft Graph. MSAL (Microsoft's sign-in library) is loaded only when needed. */
+const MSAL_SRC = 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.js';
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+const GRAPH_SCOPES = ['Files.ReadWrite'];
+// Registered in Microsoft Entra as a Single-page application redirect URI.
+const MS_REDIRECT = 'https://jeffreytsaoprivate.github.io/pdf/';
+const msRedirectUri = () => location.origin === new URL(MS_REDIRECT).origin ? MS_REDIRECT : location.origin + location.pathname; // local testing uses its own address
+const msClientId = () => String(prefs.msClientId || '').trim();
+let msalApp = null, msalFor = '';
+async function getMsal() {
+  const id = msClientId();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw Error('Add your Microsoft application (client) ID in Settings → Word documents first.');
+  if (msalApp && msalFor === id) return msalApp;
+  await loadScript(MSAL_SRC);
+  const app = new msal.PublicClientApplication({ auth: { clientId: id, authority: 'https://login.microsoftonline.com/common', redirectUri: msRedirectUri() }, cache: { cacheLocation: 'localStorage' } });
+  await app.initialize();
+  await app.handleRedirectPromise().catch(() => { });
+  const acc = app.getActiveAccount() || app.getAllAccounts()[0]; if (acc) app.setActiveAccount(acc);
+  msalApp = app; msalFor = id; return app;
+}
+const msAccount = () => msalApp && (msalApp.getActiveAccount() || msalApp.getAllAccounts()[0]) || null;
+async function msSignIn() {
+  try {
+    const app = await getMsal();
+    const r = await app.loginPopup({ scopes: GRAPH_SCOPES, prompt: 'select_account', redirectUri: msRedirectUri() });
+    app.setActiveAccount(r.account); $('msStatus').textContent = `Signed in as ${r.account.username}.`;
+  } catch (e) { $('msStatus').textContent = 'Microsoft sign-in: ' + friendlyMsError(e); }
+  wordSettingsUI();
+}
+async function msSignOut() {
+  try { const app = await getMsal(), account = msAccount(); if (account) await app.clearCache({ account }); app.setActiveAccount(null); } catch { }
+  $('msStatus').textContent = 'Signed out of Microsoft in this browser.'; wordSettingsUI();
+}
+function friendlyMsError(e) {
+  const c = e?.errorCode || '', m = e?.errorMessage || e?.message || String(e);
+  if (c === 'user_cancelled' || /user_cancelled/.test(m)) return 'canceled.';
+  if (c === 'popup_window_error' || /popup/i.test(c)) return 'the pop-up was blocked. Allow pop-ups for this site and try again.';
+  if (/AADSTS50011/.test(m)) return `the redirect URI isn't registered. Add ${msRedirectUri()} as a "Single-page application" redirect URI in your app registration.`;
+  if (/AADSTS700016|AADSTS700054/.test(m)) return 'the application ID was not found. Check the client ID you entered.';
+  if (/AADSTS65001|AADSTS90094/.test(m)) return 'your organization needs an administrator to approve this app (Files.ReadWrite).';
+  return m.split('\n')[0];
+}
+async function msToken() {
+  const app = await getMsal(), account = msAccount();
+  if (!account) throw Error('Sign in to Microsoft in Settings → Word documents first.');
+  try { return (await app.acquireTokenSilent({ scopes: GRAPH_SCOPES, account })).accessToken; }
+  catch {
+    try { return (await app.acquireTokenPopup({ scopes: GRAPH_SCOPES, account })).accessToken; }
+    catch (e) { throw Error('Your Microsoft sign-in needs to be renewed: open Settings → Word documents and sign in again. (' + friendlyMsError(e) + ')'); }
+  }
+}
+async function graphError(r) { const j = await r.json().catch(() => null); return j?.error?.message ? `Microsoft Graph: ${j.error.message}` : `Microsoft Graph error (HTTP ${r.status}).`; }
+async function wordOnlineToPdf(file) {
+  const token = await msToken(), H = { Authorization: 'Bearer ' + token };
+  const ext = (file.name.split('.').pop() || 'docx').toLowerCase();
+  status(`Uploading ${file.name} to your OneDrive for conversion…`);
+  let r = await fetch(`${GRAPH}/me/drive/root:/${encodeURIComponent('Sign and Edit temp')}/${uid()}.${ext}:/content?@microsoft.graph.conflictBehavior=replace`, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/octet-stream' }, body: file });
+  if (!r.ok) throw Error(await graphError(r));
+  const item = await r.json();
+  try {
+    status('Word Online is converting…');
+    r = await fetch(`${GRAPH}/me/drive/items/${item.id}/content?format=pdf`, { headers: H });
+    if (!r.ok) throw Error(await graphError(r));
+    return new Uint8Array(await r.arrayBuffer());
+  } finally {
+    fetch(`${GRAPH}/me/drive/items/${item.id}`, { method: 'DELETE', headers: H }).catch(() => { }); // remove the temporary copy
+  }
+}
+
+async function convertWord(file) {
+  const mode = prefs.wordConverter || 'auto';
+  if (mode === 'local') return { bytes: await wordToPdf(file), via: 'Word on this PC' };
+  if (mode === 'online') return { bytes: await wordOnlineToPdf(file), via: 'Word Online' };
+  const h = await checkHelper();
+  if (h.ok && h.word) return { bytes: await wordToPdf(file), via: 'Word on this PC' };
+  if (msClientId()) return { bytes: await wordOnlineToPdf(file), via: 'Word Online' };
+  throw Error('No Word converter is available. Start the Word helper on this PC or set up Word Online — see Settings → Word documents.');
+}
+function wordSettingsUI() {
+  if (!$('wordMode')) return;
+  $('wordMode').value = prefs.wordConverter || 'auto';
+  $('helperDot').classList.toggle('on', helperState.ok && helperState.word);
+  $('helperStatus').textContent = helperState.checked ? helperState.msg : 'Checking…';
+  const origin = /^https?:/.test(location.origin) ? location.origin : 'https://YOUR-SITE';
+  $('helperCmd').textContent = `powershell -ExecutionPolicy Bypass -File "C:\\Users\\$env:USERNAME\\OneDrive\\Documents\\Jeff\\javascript\\pdf\\word-to-pdf-helper.ps1" -Install -AllowedOrigin ${origin}` + (helperPort() !== 17321 ? ` -Port ${helperPort()}` : '');
+  if (document.activeElement !== $('helperPort')) $('helperPort').value = helperPort();
+  if (document.activeElement !== $('msClientId')) $('msClientId').value = msClientId();
+  $('msRedirect').textContent = msRedirectUri();
+  const acc = msAccount();
+  $('msDot').classList.toggle('on', !!acc);
+  $('msSignIn').hidden = !!acc; $('msSignOut').hidden = !acc; $('msSignIn').disabled = !msClientId();
+  if (acc && !$('msStatus').textContent) $('msStatus').textContent = `Signed in as ${acc.username}.`;
+  if (!acc && !$('msStatus').textContent) $('msStatus').textContent = msClientId() ? 'Not signed in.' : 'Enter your application (client) ID to begin.';
+}
+function initWordSettings() {
+  $('wordMode').onchange = e => { prefs.wordConverter = e.target.value; prefsChanged(); };
+  $('helperPort').onchange = e => { localStorage.setItem('signedit:wordPort', clamp(Math.round(num(e.target.value, 17321)), 1024, 65535)); checkHelper(); };
+  $('helperCheck').onclick = () => { $('helperStatus').textContent = 'Checking…'; checkHelper(); };
+  $('helperCopy').onclick = () => navigator.clipboard.writeText($('helperCmd').textContent).then(() => $('helperStatus').textContent = 'Command copied.').catch(() => { });
+  $('msCopy').onclick = () => navigator.clipboard.writeText(msRedirectUri()).then(() => $('msStatus').textContent = 'Redirect URI copied.').catch(() => { });
+  $('msClientId').onchange = e => {
+    const v = e.target.value.trim();
+    if (v && !/^[0-9a-f-]{36}$/i.test(v)) { $('msStatus').textContent = 'That doesn\'t look like an application (client) ID — it is a 36-character GUID.'; return; }
+    prefs.msClientId = v; localStorage.setItem('signedit:msClientId', v); msalApp = null; $('msStatus').textContent = ''; prefsChanged(); wordSettingsUI();
+  };
+  $('msSignIn').onclick = msSignIn; $('msSignOut').onclick = msSignOut;
+  if (msClientId()) getMsal().then(wordSettingsUI).catch(() => { });
+}
+
+/* ---------- TIFF support (decoder loaded only when needed) ---------- */
+const scriptCache = {};
+const loadScript = src => scriptCache[src] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete scriptCache[src]; rej(Error('Could not load ' + src)); }; document.head.append(s); });
+const isTiff = f => /\.tiff?$/i.test(f.name || '') || f.type === 'image/tiff';
+async function tiffCanvases(file, maxPages = 500) {
+  if (!window.UTIF) { await loadScript('https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js'); await loadScript('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js'); }
+  const buf = await file.arrayBuffer(), ifds = UTIF.decode(buf).filter(i => i.t256 && i.t257), out = [];
+  if (!ifds.length) throw Error('No image was found in that TIFF file.');
+  for (const ifd of ifds.slice(0, maxPages)) {
+    UTIF.decodeImage(buf, ifd, ifds);
+    const rgba = UTIF.toRGBA8(ifd), c = document.createElement('canvas'); c.width = ifd.width; c.height = ifd.height;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, ifd.width * ifd.height * 4), ifd.width, ifd.height), 0, 0);
+    out.push(c);
+  }
+  return out;
+}
+async function imageObjectUrl(file) { // any supported image (TIFF included) -> object URL the browser can draw
+  if (!isTiff(file)) return URL.createObjectURL(file);
+  const [c] = await tiffCanvases(file, 1);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 0;
+  return URL.createObjectURL(blob);
+}
+async function imageToPdf(file) { // scans and photos become one PDF page per image (multi-page TIFFs too)
+  let sources;
+  if (isTiff(file)) sources = await tiffCanvases(file);
+  else { const url = URL.createObjectURL(file); try { sources = [await loadImg(url)]; } finally { URL.revokeObjectURL(url); } }
+  const out = await PDFLib.PDFDocument.create();
+  for (const im of sources) {
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, c = document.createElement('canvas');
+    const s = Math.min(1, 3000 / Math.max(W, H));
+    c.width = Math.round(W * s); c.height = Math.round(H * s);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
+    const jpg = await out.embedJpg(dataUrlBytes(c.toDataURL('image/jpeg', .92)));
+    const pw = 612, ph = 612 * c.height / c.width; // letter width, height follows the image
+    out.addPage([pw, ph]).drawImage(jpg, { x: 0, y: 0, width: pw, height: ph });
+    c.width = c.height = 0;
+  }
+  return await out.save();
+}
+async function openFile(file) {
+  if (!file || S.busy) return;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const isWord = WORD_EXTS.includes(ext);
+  if (ext !== 'pdf' && !isWord && !IMAGE_EXTS.includes(ext)) { status('Choose a PDF, a Word document or an image (PNG, JPG, TIF).', true); return; }
+  if (S.items.length && S.dirty && !confirm('Open another document? Annotations on the current one that you have not saved as PDF will be lost.')) return;
+  if (!window.pdfjsLib || !window.PDFLib) { status('PDF libraries could not load. Check your internet connection and reload.', true); return; }
+  endEdit(); cancelPlace(); setBusy(true); status('Opening ' + file.name + '…');
+  let newPdf = null;
+  try {
+    let bytes = new Uint8Array(await file.arrayBuffer());
+    let via = '';
+    if (isWord) ({ bytes, via } = await convertWord(file));
+    else if (ext !== 'pdf') bytes = new Uint8Array(await imageToPdf(file));
+    const loading = pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false, enableXfa: false });
+    loading.onPassword = (update, reason) => { const pw = prompt(reason === 2 ? 'Incorrect password. Try again:' : 'This PDF is password protected. Enter its password:'); if (pw === null) loading.destroy(); else update(pw); };
+    newPdf = await loading.promise;
+    let editable = true;
+    try {
+      const test = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+      if (test.getPageCount() !== newPdf.numPages) editable = false;
+    } catch { editable = false; }
+    const pages = [];
+    for (let n = 1; n <= newPdf.numPages; n++) { const ref = await newPdf.getPage(n); const vp = ref.getViewport({ scale: 1 }); pages.push({ ref, w: vp.width, h: vp.height, vp }); }
+    if (!pages.length) throw Error('No pages were found.');
+    for (const p of S.pages) if (p.task) try { p.task.cancel(); } catch { }
+    if (S.pdf) await S.pdf.destroy().catch(() => { });
+    Object.assign(S, { pdf: newPdf, srcBytes: bytes, editable, pages, items: [], history: [], future: [], selected: null, lastKey: null, dirty: false, current: 0, fileName: file.name, fileKey: hash(`${file.name}|${file.size}|${file.lastModified}`) });
+    newPdf = null;
+    S.textPromise = extractPdfText(S.pdf).catch(() => '');
+    $('fileName').textContent = file.name;
+    $('fileMeta').textContent = `${pages.length} page${pages.length === 1 ? '' : 's'} · ${ext.toUpperCase()}${isWord ? ' → PDF via ' + via : ''}`;
+    $('empty').hidden = true; pagesHost.hidden = false;
+    buildPages(); work.scrollTop = 0; relayout(false); refreshInspector();
+    S.pages[0].thumb.classList.add('active');
+    const draft = readDraft(S.fileKey);
+    if (draft && confirm(`Restore ${draft.items.length} annotation${draft.items.length === 1 ? '' : 's'} from earlier in this session (${new Date(draft.t).toLocaleTimeString()})?`)) {
+      for (const d of Object.values(draft.assets || {})) if (isPng(d)) addAsset(d);
+      S.items = draft.items.filter(a => a.page < pages.length && (!a.asset || assets.has(a.asset)));
+      renderAllItems(); S.dirty = true;
+    }
+    status(!editable ? 'This PDF is encrypted or restricted. You can sign it, but the export will be a flattened copy of its pages.'
+      : isWord ? `Converted by ${via}. Pick a tool, then click on the page.`
+      : 'Document ready. Pick a tool, then click on the page.', !editable);
+  } catch (e) {
+    if (newPdf) await newPdf.destroy().catch(() => { });
+    status('Unable to open document: ' + e.message, true);
+  } finally { setBusy(false); $('fileInput').value = ''; }
+}
+$('openBtn').onclick = $('emptyOpen').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => { const f = e.target.files[0]; e.target.value = ''; openFile(f); };
+for (const ev of ['dragenter', 'dragover']) work.addEventListener(ev, e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); work.classList.add('dragover'); e.dataTransfer.dropEffect = 'copy'; } });
+work.addEventListener('dragleave', e => { if (!work.contains(e.relatedTarget)) work.classList.remove('dragover'); });
+work.addEventListener('drop', async e => {
+  e.preventDefault(); work.classList.remove('dragover');
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  const pt = pagePoint(e);
+  if (S.pdf && pt && (/^image\/(png|jpeg|webp)$/.test(f.type) || isTiff(f))) { // drop an image onto a page to stamp it there
+    try {
+      const url = await imageObjectUrl(f); const data = await processStamp(url, { clean: false, crop: false, max: 1600 }); URL.revokeObjectURL(url);
+      const asset = addAsset(data); const im = await loadImg(data); const ratio = im.naturalWidth / im.naturalHeight;
+      checkpoint(); const w = Math.min(200, S.pages[pt.page].w * .5);
+      const a = { id: uid(), page: pt.page, type: 'image', kind: 'image', asset, ratio, opacity: 1, w, h: w / ratio, x: pt.x - w / 2, y: pt.y - w / ratio / 2 };
+      constrain(a); S.items.push(a); renderPageItems(a.page); updateThumbCounts(); select(a.id); refreshButtons();
+    } catch (err) { status('Could not add image: ' + err.message, true); }
+    return;
+  }
+  openFile(f);
+});
+window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) e.preventDefault(); });
+
+/* ============================================================
+   Export
+   ============================================================ */
+async function rasterizedCopy() {
+  const out = await PDFLib.PDFDocument.create();
+  for (let i = 0; i < S.pages.length; i++) {
+    status(`Flattening page ${i + 1} of ${S.pages.length}…`);
+    const p = S.pages[i], scale = Math.min(2.5, Math.sqrt(20e6 / (p.w * p.h)));
+    const vp = p.ref.getViewport({ scale }), c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    await p.ref.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+    const jpg = await out.embedJpg(dataUrlBytes(c.toDataURL('image/jpeg', .9)));
+    out.addPage([p.w, p.h]).drawImage(jpg, { x: 0, y: 0, width: p.w, height: p.h });
+    c.width = c.height = 1;
+  }
+  return out;
+}
+async function exportPdf() {
+  if (!S.pdf || S.busy) return;
+  endEdit(); cancelPlace(); setBusy(true); status('Preparing PDF…');
+  try {
+    await document.fonts.ready;
+    const out = S.editable ? await PDFLib.PDFDocument.load(S.srcBytes, { updateMetadata: false }) : await rasterizedCopy();
+    const { degrees, StandardFonts, LineCapStyle } = PDFLib;
+    const fonts = new Map(), imgs = new Map();
+    const getFont = async n => { if (!fonts.has(n)) fonts.set(n, await out.embedFont(StandardFonts[n])); return fonts.get(n); };
+    const getImg = async id => { if (!imgs.has(id)) imgs.set(id, await out.embedPng(dataUrlBytes(assets.get(id)))); return imgs.get(id); };
+    let vectorCount = 0, rasterCount = 0;
+    for (let i = 0; i < S.pages.length; i++) {
+      const list = S.items.filter(a => a.page === i); if (!list.length) continue;
+      status(`Adding ${list.length} item${list.length === 1 ? '' : 's'} to page ${i + 1}…`);
+      const p = S.pages[i], page = out.getPage(i);
+      // Map viewport coordinates (top-left origin, rotation applied) to PDF user space.
+      const T = S.editable ? (x, y) => p.vp.convertToPdfPoint(x, y) : (x, y) => [x, p.h - y];
+      const frame = a => { const ll = T(a.x, a.y + a.h), lr = T(a.x + a.w, a.y + a.h); return { x: ll[0], y: ll[1], rot: degrees(Math.atan2(lr[1] - ll[1], lr[0] - ll[0]) * 180 / Math.PI) }; };
+      for (const a of list) {
+        const f = frame(a);
+        if (a.type === 'image') {
+          if (!assets.has(a.asset)) continue;
+          page.drawImage(await getImg(a.asset), { x: f.x, y: f.y, width: a.w, height: a.h, rotate: f.rot, opacity: a.opacity ?? 1 });
+        } else if (a.type === 'mark') {
+          for (const path of markPoints(a)) for (let k = 1; k < path.length; k++) {
+            const s = T(...path[k - 1]), t = T(...path[k]);
+            page.drawLine({ start: { x: s[0], y: s[1] }, end: { x: t[0], y: t[1] }, thickness: a.stroke, color: hexToRgb(a.color), lineCap: LineCapStyle.Round });
+          }
+        } else {
+          if (a.bg) page.drawRectangle({ x: f.x, y: f.y, width: a.w, height: a.h, rotate: f.rot, color: hexToRgb(a.bg), borderWidth: 0 });
+          if (!a.text.trim()) continue;
+          let done = false;
+          if (exportsAsVector(a)) {
+            try {
+              const def = FONT_BY_ID[fontId(a.font)], font = await getFont(def.std[(a.bold ? 1 : 0) + (a.italic ? 2 : 0)]);
+              const { lines } = layoutText(a), color = hexToRgb(a.color);
+              for (const l of lines) {
+                if (!l.text || l.y - a.size * ASC > a.y + a.h) continue;
+                const pw = font.widthOfTextAtSize(l.text, a.size);
+                const lx = a.align === 'center' ? a.x + a.w / 2 - pw / 2 : a.align === 'right' ? a.x + a.w - PAD - pw : a.x + PAD;
+                const o = T(lx, l.y);
+                page.drawText(l.text, { x: o[0], y: o[1], size: a.size, font, color, rotate: f.rot });
+              }
+              done = true; vectorCount++;
+            } catch { done = false; }
+          }
+          if (!done) { // exact-appearance image of the text
+            const sc = Math.min(5, 6000 / Math.max(a.w, a.h)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.ceil(a.w * sc)); c.height = Math.max(1, Math.ceil(a.h * sc));
+            const ctx = c.getContext('2d'); ctx.setTransform(sc, 0, 0, sc, -a.x * sc, -a.y * sc); drawItem(ctx, a, { noBg: true });
+            const png = await out.embedPng(dataUrlBytes(c.toDataURL('image/png')));
+            page.drawImage(png, { x: f.x, y: f.y, width: a.w, height: a.h, rotate: f.rot });
+            c.width = c.height = 1; rasterCount++;
+          }
+        }
+      }
+    }
+    const signedAt = new Date();
+    out.setProducer('Sign & Edit (pdf-lib)'); out.setModificationDate(signedAt);
+    out.setKeywords(['signed', signedAt.toISOString()]);
+    const bytes = await out.save();
+    const name = S.fileName.replace(/\.[^.]+$/, '') + '-signed.pdf';
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    S.dirty = false;
+    let archived = '';
+    try { await archiveSigned({ name, blob, signedAt }); archived = ' and added to Signed docs'; }
+    catch (err) { archived = ' (could not add to Signed docs: ' + err.message + ')'; }
+    status(`Saved ${name} (${(bytes.length / 1024).toFixed(0)} KB)${archived}${rasterCount ? ` · ${rasterCount} text box${rasterCount === 1 ? '' : 'es'} embedded as image` : ''}.`);
+  } catch (e) { status('PDF export failed: ' + e.message, true); }
+  finally { setBusy(false); }
+}
+$('exportBtn').onclick = exportPdf;
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && S.pdf) { e.preventDefault(); exportPdf(); } });
+
+/* ============================================================
+   Signed-document archive (IndexedDB on this device, optional Firebase backup)
+   ============================================================ */
+async function extractPdfText(pdf) {
+  const parts = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const tc = await (await pdf.getPage(n)).getTextContent();
+    let line = ''; for (const it of tc.items) { line += it.str + (it.hasEOL ? '\n' : ' '); }
+    parts.push(line.replace(/[ \t]+/g, ' ').trim());
+  }
+  return parts.join('\n\n');
+}
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+let idbPromise = null;
+function idb() {
+  if (!idbPromise) idbPromise = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(Error('This browser has no local database storage.'));
+    const r = indexedDB.open('signedit', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('signed', { keyPath: 'id' }).createIndex('signedAt', 'signedAt');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return idbPromise;
+}
+const store = async mode => (await idb()).transaction('signed', mode).objectStore('signed');
+const archPut = async rec => reqP((await store('readwrite')).put(rec));
+const archGetAll = async () => reqP((await store('readonly')).getAll());
+const archGet = async id => reqP((await store('readonly')).get(id));
+const archDelete = async id => reqP((await store('readwrite')).delete(id));
+
+function summaryOf(items) {
+  const c = {}; for (const a of items) { const l = labelOf(a); c[l] = (c[l] || 0) + 1; }
+  return Object.entries(c).map(([l, n]) => n > 1 ? `${l} ×${n}` : l).join(', ');
+}
+async function archiveSigned({ name, blob, signedAt }) {
+  const added = S.items.filter(a => a.type === 'text' && a.text.trim()).map(a => a.text.trim());
+  const sourceText = await (S.textPromise || '');
+  const rec = {
+    id: uid(), name, source: S.fileName, signedAt: signedAt.toISOString(), pages: S.pages.length, size: blob.size,
+    summary: summaryOf(S.items), added: added.join('\n'), text: String(sourceText).slice(0, 3e6), blob, cloud: null
+  };
+  try { await navigator.storage?.persist?.(); } catch { }
+  await archPut(rec); archCache = null; updateArchiveCount();
+  if (prefs.archiveCloud && auth?.currentUser) uploadToCloud(rec).catch(() => { });
+  return rec;
+}
+async function uploadToCloud(rec) {
+  const user = auth?.currentUser; if (!user || !app?.storage) throw Error('Cloud backup is unavailable.');
+  const path = `users/${user.uid}/signed/${rec.id}.pdf`;
+  try {
+    await app.storage().ref(path).put(rec.blob, { contentType: 'application/pdf', customMetadata: { signedAt: rec.signedAt, source: rec.source.slice(0, 200) } });
+    await db.collection('users').doc(user.uid).collection('signedDocs').doc(rec.id).set({
+      name: rec.name, source: rec.source, signedAt: rec.signedAt, pages: rec.pages, size: rec.size, summary: rec.summary,
+      added: rec.added.slice(0, 20000), text: rec.text.slice(0, 300000), storagePath: path
+    });
+    rec.cloud = 'ok'; rec.cloudPath = path;
+  } catch (e) { rec.cloud = 'failed'; settingsStatus('Backup of a signed PDF failed: ' + (e.code === 'storage/unauthorized' ? 'Storage rules do not allow it yet — see Firebase setup below.' : e.message)); }
+  await archPut(rec).catch(() => { }); archCache = null; if (!$('archive').hidden) renderArchive();
+}
+
+let archCache = null, cloudDocs = new Map();
+const norm = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function loadArchive() {
+  if (!archCache) {
+    let local = []; try { local = await archGetAll(); } catch (e) { $('archSummary').textContent = 'Local storage unavailable: ' + e.message; }
+    const ids = new Set(local.map(r => r.id));
+    const all = [...local, ...[...cloudDocs.values()].filter(r => !ids.has(r.id))];
+    for (const r of all) { const d = new Date(r.signedAt); r._hay = norm([r.name, r.source, r.summary, r.added, d.toLocaleString(), d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), r.text].join('\n')); }
+    archCache = all.sort((a, b) => b.signedAt.localeCompare(a.signedAt));
+  }
+  return archCache;
+}
+async function updateArchiveCount() { try { const n = (await archGetAll()).length; $('archiveCount').textContent = n ? `(${n})` : ''; } catch { } }
+function parseQuery(q) { return [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m => norm(m[1] || m[2])).filter(Boolean); }
+function highlight(text, terms) {
+  const frag = document.createDocumentFragment(); if (!terms.length) { frag.append(text); return frag; }
+  const re = new RegExp('(' + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  let last = 0; for (const m of text.matchAll(re)) { frag.append(text.slice(last, m.index)); const mk = document.createElement('mark'); mk.textContent = m[0]; frag.append(mk); last = m.index + m[0].length; }
+  frag.append(text.slice(last)); return frag;
+}
+function snippetFor(r, terms) {
+  const src = [r.added, r.text].filter(Boolean).join('\n'), n = norm(src);
+  let at = -1; for (const t of terms) { at = n.indexOf(t); if (at >= 0) break; }
+  if (at < 0) return (r.added || r.text || '').replace(/\s+/g, ' ').slice(0, 180);
+  const s = Math.max(0, at - 90), e = Math.min(src.length, at + 150);
+  return (s ? '…' : '') + src.slice(s, e).replace(/\s+/g, ' ') + (e < src.length ? '…' : '');
+}
+let archTimer;
+$('archQuery').addEventListener('input', () => { clearTimeout(archTimer); archTimer = setTimeout(renderArchive, 150); });
+$('archRange').onchange = renderArchive;
+async function renderArchive() {
+  const list = $('archList'), all = await loadArchive(), terms = parseQuery($('archQuery').value);
+  const days = +$('archRange').value, since = days ? Date.now() - days * 864e5 : 0;
+  const hits = all.filter(r => (!since || Date.parse(r.signedAt) >= since) && terms.every(t => r._hay.includes(t)));
+  $('archSync').hidden = !(auth?.currentUser && prefs.archiveCloud);
+  $('archSummary').textContent = all.length ? `${hits.length} of ${all.length} signed document${all.length === 1 ? '' : 's'}${terms.length ? ' match' : ''}` : '';
+  list.replaceChildren();
+  if (!all.length) { const e = document.createElement('div'); e.className = 'emptyarch'; e.textContent = 'No signed documents yet. Every PDF you save from the editor will appear here.'; list.append(e); return; }
+  if (!hits.length) { const e = document.createElement('div'); e.className = 'emptyarch'; e.textContent = 'Nothing matches that search.'; list.append(e); return; }
+  for (const r of hits.slice(0, 300)) {
+    const card = document.createElement('div'); card.className = 'doc';
+    const left = document.createElement('div');
+    const h = document.createElement('h3'); h.append(highlight(r.name, terms));
+    if (r.cloud === 'ok' || !r.blob) { const t = document.createElement('span'); t.className = 'cloudtag'; t.textContent = r.blob ? 'Backed up' : 'In account only'; h.append(t); }
+    const d = new Date(r.signedAt), meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = `Signed ${d.toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${r.pages} page${r.pages === 1 ? '' : 's'} · ${(r.size / 1024).toFixed(0)} KB · from ${r.source}${r.summary ? ' · ' + r.summary : ''}`;
+    left.append(h, meta);
+    const actions = document.createElement('div'); actions.className = 'actions';
+    const btn = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; actions.append(b); };
+    btn('View', () => viewArchived(r));
+    if (r.blob) { btn('Download', () => downloadBlob(r.blob, r.name)); btn('Open in editor', () => { showTab('editor'); openFile(new File([r.blob], r.name, { type: 'application/pdf', lastModified: Date.parse(r.signedAt) })); }); }
+    btn('Delete', () => deleteArchived(r), 'danger');
+    const snip = document.createElement('div'); snip.className = 'snippet'; snip.append(highlight(snippetFor(r, terms), terms));
+    card.append(left, actions); if (snip.textContent.trim()) card.append(snip);
+    list.append(card);
+  }
+}
+function downloadBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+async function viewArchived(r) {
+  const w = window.open('', '_blank');
+  try {
+    let url;
+    if (r.blob) url = URL.createObjectURL(r.blob);
+    else url = await app.storage().ref(r.storagePath).getDownloadURL();
+    if (w) w.location.href = url; else location.assign(url);
+  } catch (e) { w?.close(); $('archSummary').textContent = 'Could not open: ' + e.message; }
+}
+async function deleteArchived(r) {
+  const cloud = (r.cloud === 'ok' || !r.blob) && auth?.currentUser;
+  if (!confirm(`Delete “${r.name}” from your signed documents${cloud ? ' on this device and in your account backup' : ''}? This cannot be undone.`)) return;
+  try {
+    if (r.blob) await archDelete(r.id);
+    if (cloud) {
+      const path = r.cloudPath || r.storagePath;
+      await db.collection('users').doc(auth.currentUser.uid).collection('signedDocs').doc(r.id).delete();
+      if (path) await app.storage().ref(path).delete().catch(() => { });
+      cloudDocs.delete(r.id);
+    }
+  } catch (e) { $('archSummary').textContent = 'Delete failed: ' + e.message; }
+  archCache = null; updateArchiveCount(); renderArchive();
+}
+async function syncCloudArchive() {
+  const user = auth?.currentUser; if (!user || !prefs.archiveCloud) return;
+  $('archSync').disabled = true; $('archSummary').textContent = 'Fetching backups from your account…';
+  try {
+    const snap = await db.collection('users').doc(user.uid).collection('signedDocs').orderBy('signedAt', 'desc').limit(1000).get();
+    cloudDocs = new Map(); snap.forEach(d => { const x = d.data(); cloudDocs.set(d.id, { id: d.id, name: x.name, source: x.source, signedAt: x.signedAt, pages: x.pages, size: x.size, summary: x.summary || '', added: x.added || '', text: x.text || '', storagePath: x.storagePath, blob: null, cloud: 'ok' }); });
+  } catch (e) { $('archSummary').textContent = 'Sync failed: ' + e.message; }
+  finally { $('archSync').disabled = false; archCache = null; renderArchive(); }
+}
+$('archSync').onclick = syncCloudArchive;
+$('archiveCloud').onchange = e => {
+  prefs.archiveCloud = e.target.checked; prefsChanged();
+  if (e.target.checked && !auth?.currentUser) settingsStatus('Sign in with Google to turn on backup of signed PDFs.');
+};
+async function showStorageInfo() {
+  try { const est = await navigator.storage.estimate(); $('storageInfo').textContent = `This browser is using ${(est.usage / 1048576).toFixed(1)} MB of about ${(est.quota / 1073741824).toFixed(1)} GB available.`; } catch { }
+}
+
+/* ============================================================
+   Signature / initials creation
+   ============================================================ */
+// Turns any image into a cropped PNG with transparent background, under the size limit.
+async function processStamp(src, { clean = false, ink = 'original', crop = true, max = 1200 } = {}) {
+  const im = await loadImg(src);
+  const s0 = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * s0)); c.height = Math.max(1, Math.round(im.naturalHeight * s0));
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(im, 0, 0, c.width, c.height);
+  let box = { x: 0, y: 0, w: c.width, h: c.height };
+  if (clean || ink !== 'original' || crop) {
+    const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
+    let tint = null; if (ink !== 'original') { const n = parseInt(ink.slice(1), 16); tint = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    let minX = c.width, minY = c.height, maxX = -1, maxY = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4;
+      if (clean) { const lum = .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2]; px[i + 3] = Math.round(px[i + 3] * clamp((215 - lum) / 95, 0, 1)); }
+      if (tint && px[i + 3]) { px[i] = tint[0]; px[i + 1] = tint[1]; px[i + 2] = tint[2]; }
+      if (px[i + 3] > 24) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+    }
+    ctx.putImageData(d, 0, 0);
+    if (crop) {
+      if (maxX < 0) throw Error('No ink was found in that image.');
+      const m = Math.round(Math.max(maxX - minX, maxY - minY) * .03) + 2;
+      box = { x: Math.max(0, minX - m), y: Math.max(0, minY - m) }; box.w = Math.min(c.width, maxX + m + 1) - box.x; box.h = Math.min(c.height, maxY + m + 1) - box.y;
+    }
+  }
+  let limit = max, data;
+  do {
+    const s = Math.min(1, limit / Math.max(box.w, box.h)), o = document.createElement('canvas');
+    o.width = Math.max(1, Math.round(box.w * s)); o.height = Math.max(1, Math.round(box.h * s));
+    const octx = o.getContext('2d'); octx.imageSmoothingQuality = 'high'; octx.drawImage(c, box.x, box.y, box.w, box.h, 0, 0, o.width, o.height);
+    data = o.toDataURL('image/png'); limit = Math.floor(limit * .8);
+  } while (data.length > LIMIT_STAMP && limit > 80);
+  if (data.length > LIMIT_STAMP) throw Error('Image is too detailed. Try a smaller or simpler image.');
+  return data;
+}
+
+const dlg = $('stampDialog');
+let stampSlot = 'signature', stampThen = null, stampTab = 'draw', uploadUrl = null;
+const pad = { strokes: [], cur: null };
+function openStampDialog(slot, then = null) {
+  stampSlot = slot; stampThen = then;
+  $('stampTitle').textContent = slot === 'signature' ? 'Create your signature' : 'Create your initials';
+  $('stampSignInHint').hidden = !!auth?.currentUser || !authReady;
+  $('stampMsg').textContent = '';
+  pad.strokes = []; setStampTab('draw'); dlg.showModal(); requestAnimationFrame(sizePad);
+}
+function closeStampDialog() { dlg.close(); stampThen = null; }
+$('stampClose').onclick = $('stampCancel').onclick = closeStampDialog;
+$('stampSignIn').onclick = () => { closeStampDialog(); login(); };
+function setStampTab(t) {
+  stampTab = t;
+  for (const b of $$('[data-tab]', dlg)) b.classList.toggle('active', b.dataset.tab === t);
+  for (const p of $$('[data-pane]', dlg)) p.hidden = p.dataset.pane !== t;
+  if (t === 'draw') requestAnimationFrame(sizePad);
+  if (t === 'type') { if (!$('typeText').value) $('typeText').value = stampSlot === 'initials' ? initialsFrom(auth?.currentUser?.displayName) : (auth?.currentUser?.displayName || ''); drawTyped(); }
+}
+for (const b of $$('[data-tab]', dlg)) b.onclick = () => setStampTab(b.dataset.tab);
+const initialsFrom = n => (n || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join('.') + ((n || '').trim() ? '.' : '');
+
+// Draw pad
+const drawPad = $('drawPad');
+function sizePad() { const r = drawPad.getBoundingClientRect(); if (!r.width) return; drawPad.width = Math.round(r.width * dpr()); drawPad.height = Math.round(r.height * dpr()); redrawPad(); }
+function redrawPad() {
+  const ctx = drawPad.getContext('2d'), k = dpr(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, drawPad.width, drawPad.height);
+  ctx.strokeStyle = '#d5dde8'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); const r = drawPad.getBoundingClientRect();
+  ctx.beginPath(); ctx.moveTo(20, r.height * .72); ctx.lineTo(r.width - 20, r.height * .72); ctx.stroke(); ctx.setLineDash([]);
+  for (const s of pad.strokes) strokePath(ctx, s);
+}
+function strokePath(ctx, s) {
+  ctx.strokeStyle = s.color; ctx.lineWidth = s.width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const p = s.pts; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+  if (p.length === 1) ctx.lineTo(p[0][0] + .1, p[0][1]);
+  for (let i = 1; i < p.length - 1; i++) { const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; ctx.quadraticCurveTo(p[i][0], p[i][1], mx, my); }
+  if (p.length > 1) ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+  ctx.stroke();
+}
+drawPad.addEventListener('pointerdown', e => { e.preventDefault(); drawPad.setPointerCapture(e.pointerId); const r = drawPad.getBoundingClientRect(); pad.cur = { color: $('drawInk').value, width: +$('drawWidth').value, pts: [[e.clientX - r.left, e.clientY - r.top]] }; pad.strokes.push(pad.cur); redrawPad(); });
+drawPad.addEventListener('pointermove', e => { if (!pad.cur) return; const r = drawPad.getBoundingClientRect(); for (const ev of (e.getCoalescedEvents?.() || [e])) pad.cur.pts.push([ev.clientX - r.left, ev.clientY - r.top]); redrawPad(); });
+for (const ev of ['pointerup', 'pointercancel']) drawPad.addEventListener(ev, () => { pad.cur = null; });
+$('drawUndo').onclick = () => { pad.strokes.pop(); redrawPad(); };
+$('drawClear').onclick = () => { pad.strokes = []; redrawPad(); };
+function padDataUrl() { // re-render strokes at 3x on a transparent canvas
+  const r = drawPad.getBoundingClientRect(), k = 3, c = document.createElement('canvas');
+  c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
+  const ctx = c.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); for (const s of pad.strokes) strokePath(ctx, s);
+  return c.toDataURL('image/png');
+}
+
+// Typed
+async function drawTyped() {
+  const f = $('typeFont').value, txt = $('typeText').value.trim(), c = $('typePreview');
+  const r = c.getBoundingClientRect(); c.width = Math.round((r.width || 560) * dpr()); c.height = Math.round((r.height || 150) * dpr());
+  try { await document.fonts.load(`64px "${f}"`); } catch { }
+  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); if (!txt) return;
+  let size = c.height * .5; ctx.font = `${size}px "${f}"`;
+  const w = ctx.measureText(txt).width; if (w > c.width * .9) { size *= c.width * .9 / w; ctx.font = `${size}px "${f}"`; }
+  ctx.fillStyle = $('typeInk').value; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, c.width / 2, c.height / 2);
+}
+for (const id of ['typeText', 'typeFont', 'typeInk']) $(id).addEventListener('input', drawTyped);
+async function typedDataUrl() {
+  const f = $('typeFont').value, txt = $('typeText').value.trim(); if (!txt) throw Error('Type your name first.');
+  await document.fonts.load(`160px "${f}"`);
+  const c = document.createElement('canvas'), ctx = c.getContext('2d'); ctx.font = `160px "${f}"`;
+  c.width = Math.ceil(ctx.measureText(txt).width + 160); c.height = 320;
+  ctx.font = `160px "${f}"`; ctx.fillStyle = $('typeInk').value; ctx.textBaseline = 'middle'; ctx.fillText(txt, 80, 160);
+  return c.toDataURL('image/png');
+}
+
+// Upload
+$('uploadPick').onclick = () => $('uploadInput').click();
+$('uploadInput').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type) && !isTiff(f)) { $('stampMsg').textContent = 'Choose a PNG, JPEG, TIF or WebP image.'; return; }
+  $('stampMsg').textContent = isTiff(f) ? 'Reading TIF…' : '';
+  imageObjectUrl(f).then(url => { if (uploadUrl) URL.revokeObjectURL(uploadUrl); uploadUrl = url; updateUploadPreview(); })
+    .catch(err => { $('stampMsg').textContent = 'Could not read that image: ' + err.message; });
+};
+async function updateUploadPreview() {
+  if (!uploadUrl) return;
+  try { $('uploadPreview').src = await processStamp(uploadUrl, { clean: $('uploadClean').checked, ink: $('uploadInk').value }); $('uploadPreview').hidden = false; $('uploadPick').textContent = 'Choose another…'; $('stampMsg').textContent = ''; }
+  catch (err) { $('stampMsg').textContent = err.message; }
+}
+$('uploadClean').onchange = $('uploadInk').onchange = updateUploadPreview;
+
+$('stampSave').onclick = async () => {
+  try {
+    let data;
+    if (stampTab === 'draw') { if (!pad.strokes.length) throw Error('Draw your ' + (stampSlot === 'signature' ? 'signature' : 'initials') + ' first.'); data = await processStamp(padDataUrl()); }
+    else if (stampTab === 'type') data = await processStamp(await typedDataUrl());
+    else { if (!uploadUrl) throw Error('Choose an image first.'); data = await processStamp(uploadUrl, { clean: $('uploadClean').checked, ink: $('uploadInk').value }); }
+    prefs[stampSlot] = data; addAsset(data); await loadImg(data);
+    prefsChanged(); syncPrefsUI();
+    const then = stampThen; closeStampDialog();
+    status(`${stampSlot === 'signature' ? 'Signature' : 'Initials'} ready.`);
+    if (then) then();
+  } catch (err) { $('stampMsg').textContent = err.message; }
+};
+
+/* ============================================================
+   Preferences UI
+   ============================================================ */
+function syncPrefsUI() {
+  $('defaultFont').value = fontId(prefs.font); $('defaultSize').value = prefs.size; $('defaultColor').value = prefs.color; $('defaultDate').value = prefs.dateFormat;
+  $('defaultBold').checked = prefs.bold; $('defaultItalic').checked = prefs.italic; $('archiveCloud').checked = !!prefs.archiveCloud; showStorageInfo(); wordSettingsUI();
+  for (const slot of ['signature', 'initials']) {
+    const prev = $('prev-' + slot); prev.replaceChildren();
+    if (prefs[slot]) { const im = document.createElement('img'); im.src = prefs[slot]; im.alt = slot + ' preview'; prev.append(im); }
+    else { const t = document.createElement('span'); t.textContent = 'Not set'; prev.append(t); }
+    $$(`[data-clear="${slot}"]`)[0].disabled = !prefs[slot];
+  }
+  const sm = $('styleSample'); sm.style.font = fontCss({ ...prefs, font: fontId(prefs.font) }, Math.min(prefs.size * 1.333, 40)); sm.style.color = prefs.color;
+  sm.textContent = 'The quick brown fox — ' + formatDate(new Date(), prefs.dateFormat);
+}
+for (const [id, key] of [['defaultFont', 'font'], ['defaultSize', 'size'], ['defaultColor', 'color'], ['defaultDate', 'dateFormat'], ['defaultBold', 'bold'], ['defaultItalic', 'italic']]) $(id).onchange = () => {
+  const el = $(id); prefs[key] = el.type === 'checkbox' ? el.checked : key === 'size' ? clamp(num(el.value, 12), 4, 200) : key === 'font' ? fontId(el.value) : el.value;
+  syncPrefsUI(); prefsChanged();
+};
+for (const b of $$('[data-edit]')) b.onclick = () => openStampDialog(b.dataset.edit);
+for (const b of $$('[data-clear]')) b.onclick = () => { prefs[b.dataset.clear] = null; syncPrefsUI(); prefsChanged(); };
+$('copyRules').onclick = async () => { try { await navigator.clipboard.writeText($('rulesText').textContent); settingsStatus('Firestore rules copied.'); } catch { const r = document.createRange(); r.selectNodeContents($('rulesText')); getSelection().removeAllRanges(); getSelection().addRange(r); settingsStatus('Rules selected — press Ctrl/Cmd+C to copy.'); } };
+
+/* ============================================================
+   Firebase: Google sign-in and settings sync
+   ============================================================ */
+const firebaseConfig = Object.freeze({
+  apiKey: "AIzaSyA9k81iD2mzPuLKBl76d6sdcLWvguDBzcs",
+  authDomain: "kids-15b5a.firebaseapp.com",
+  projectId: "kids-15b5a",
+  storageBucket: "kids-15b5a.firebasestorage.app",
+  messagingSenderId: "350263998718",
+  appId: "1:350263998718:web:8c1d356caa2df0da99cdaf",
+  measurementId: "G-7CM04QF69W"
+});
+let app = null, auth = null, db = null, unsubscribe = null, authReady = false, signingIn = false, connecting = false, activeUid = null, cloudBusy = false;
+let prefsDirty = false, saveTimer = null;
+
+function prefsChanged() {
+  prefsDirty = true; $('settingsBadge').hidden = !!auth?.currentUser;
+  if (auth?.currentUser) { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveSettings(true), 1200); settingsStatus('Saving…'); }
+  else settingsStatus('Changes apply to this tab. Sign in with Google to keep them.');
+}
+function cloudUI() {
+  const user = auth?.currentUser, ready = authReady && !!auth;
+  $('cloudDot').classList.toggle('on', !!user);
+  $('cloudLabel').textContent = user ? 'Synced to account' : connecting ? 'Connecting…' : ready ? 'Not signed in' : 'Local session';
+  $('accountInfo').textContent = user ? `Signed in as ${user.displayName || user.email || user.uid}${user.displayName && user.email ? ' · ' + user.email : ''}` : connecting ? 'Connecting to Firebase…' : ready ? 'Sign in with your Google account.' : 'Firebase is not connected.';
+  $('loginFields').hidden = !!user; $('accountActions').hidden = !user;
+  $('signIn').disabled = !ready || signingIn;
+  const ab = $('accountBtn'); ab.disabled = (!ready && !user) || signingIn; ab.replaceChildren();
+  if (user) { const av = document.createElement('span'); av.className = 'avatar'; av.textContent = (user.displayName || user.email || '?')[0].toUpperCase(); ab.append(av, document.createTextNode(' Account')); }
+  else ab.textContent = signingIn ? 'Signing in…' : 'Sign in with Google';
+  $('retryCloud').hidden = ready || connecting;
+  $('saveCloud').disabled = $('loadCloud').disabled = !user || cloudBusy;
+  $('settingsBadge').hidden = !!user || !prefsDirty;
+}
+const userRef = (user = auth?.currentUser) => { if (!user || !db) throw Error('Sign in first.'); return db.collection('users').doc(user.uid).collection('settings').doc('documentSigner'); };
+function parseCloud(d) {
+  const okStamp = s => isPng(s) && s.length <= 700000 ? s : null;
+  return { font: fontId(d.font), size: clamp(num(d.size, 12), 4, 200), color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#172033', bold: !!d.bold, italic: !!d.italic, dateFormat: DATE_FORMATS.includes(d.dateFormat) ? d.dateFormat : 'MM/DD/YYYY', signature: okStamp(d.signature), initials: okStamp(d.initials), archiveCloud: !!d.archiveCloud,
+    wordConverter: ['auto', 'local', 'online'].includes(d.wordConverter) ? d.wordConverter : 'auto', msClientId: /^[0-9a-f-]{36}$/i.test(d.msClientId || '') ? d.msClientId : (localStorage.getItem('signedit:msClientId') || '') };
+}
+async function loadSettings({ onSignIn = false } = {}) {
+  const user = auth?.currentUser; if (!user) return;
+  const myDb = db; cloudBusy = true; cloudUI();
+  try {
+    const snap = await userRef(user).get();
+    if (auth?.currentUser?.uid !== user.uid || db !== myDb) return;
+    if (!snap.exists) {
+      if (onSignIn && prefsDirty) { await saveSettings(); return; }
+      settingsStatus('Nothing saved for this account yet. Create your signature and it will be saved automatically.'); return;
+    }
+    if (onSignIn && prefsDirty && (prefs.signature || prefs.initials) && !confirm('Your account already has saved settings. Replace what you set up in this tab with your saved settings?')) { await saveSettings(); return; }
+    const next = parseCloud(snap.data());
+    for (const s of [next.signature, next.initials]) if (s) { addAsset(s); await loadImg(s); }
+    if (auth?.currentUser?.uid !== user.uid) return;
+    prefs = next; prefsDirty = false; syncPrefsUI();
+    settingsStatus(`Loaded your ${next.signature ? 'signature' : 'settings'}${next.initials ? ' and initials' : ''} from your account.`);
+    if (!$('editor').hidden) status('Signed in — your saved signature is ready.');
+    if (prefs.archiveCloud) syncCloudArchive();
+  } catch (e) { settingsStatus('Could not load settings: ' + e.message); }
+  finally { cloudBusy = false; cloudUI(); }
+}
+async function saveSettings(auto = false) {
+  clearTimeout(saveTimer);
+  try {
+    const size = (prefs.signature?.length || 0) + (prefs.initials?.length || 0);
+    if (size > 950000) throw Error('Signature and initials together are too large to store. Recreate one of them smaller.');
+    await userRef().set({ ...prefs, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    prefsDirty = false; settingsStatus(auto ? 'All changes saved to your account.' : 'Saved to your account.');
+  } catch (e) { settingsStatus('Save failed: ' + e.message); }
+  cloudUI();
+}
+async function connect() {
+  if (connecting || authReady) return;
+  connecting = true; cloudUI();
+  try {
+    if (!window.firebase) throw Error('Firebase libraries could not load. Check your internet connection and reload.');
+    if (location.protocol === 'file:') throw Error('Google sign-in needs localhost or HTTPS. Serve this page from a local web server.');
+    if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+    if (app) { await app.delete(); app = auth = db = null; }
+    app = firebase.initializeApp(firebaseConfig, 'document-signer'); auth = app.auth(); db = app.firestore();
+    const stay = localStorage.getItem('signedit:stay') === '1'; $('stayIn').checked = stay;
+    await auth.setPersistence(stay ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+    auth.getRedirectResult().catch(e => settingsStatus('Google sign-in: ' + friendlyAuthError(e)));
+    const thisAuth = auth;
+    unsubscribe = auth.onAuthStateChanged(user => {
+      if (auth !== thisAuth) return;
+      const id = user?.uid || null;
+      const changed = activeUid !== id;
+      if (changed && activeUid !== null) { prefs = initialPrefs(); prefsDirty = false; syncPrefsUI(); }
+      activeUid = id; authReady = true; connecting = false; cloudUI();
+      if (user && changed) loadSettings({ onSignIn: true });
+      else if (!user) settingsStatus('Sign in with Google to load and save your signature.');
+    }, e => { connecting = false; authReady = false; cloudUI(); settingsStatus('Authentication failed to start: ' + e.message); });
+  } catch (e) {
+    connecting = false; authReady = false;
+    if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+    if (app) { try { await app.delete(); } catch { } }
+    app = auth = db = null; cloudUI(); settingsStatus('Firebase connection error: ' + e.message);
+  }
+}
+function friendlyAuthError(e) {
+  return ({ 'auth/popup-closed-by-user': 'Sign-in was canceled.', 'auth/cancelled-popup-request': 'Sign-in was canceled.', 'auth/unauthorized-domain': `This site (${location.hostname}) is not an authorized domain. Add it in Firebase → Authentication → Settings.`, 'auth/operation-not-allowed': 'Enable Google as a sign-in provider in Firebase Authentication.', 'auth/network-request-failed': 'Network error. Check your connection.' })[e?.code] || e?.message || String(e);
+}
+async function login() {
+  if (!authReady || !auth || signingIn) return;
+  signingIn = true; cloudUI();
+  const provider = new firebase.auth.GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+  try { await auth.signInWithPopup(provider); }
+  catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') { settingsStatus('Pop-up blocked — continuing sign-in in this tab…'); try { await auth.signInWithRedirect(provider); return; } catch (e2) { e = e2; } }
+    settingsStatus('Google sign-in: ' + friendlyAuthError(e)); showTab('settings');
+  } finally { signingIn = false; cloudUI(); }
+}
+$('stayIn').onchange = async e => { localStorage.setItem('signedit:stay', e.target.checked ? '1' : '0'); if (auth) await auth.setPersistence(e.target.checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION).catch(() => { }); };
+$('retryCloud').onclick = connect; $('signIn').onclick = login;
+$('accountBtn').onclick = () => auth?.currentUser ? showTab('settings') : login();
+$('saveCloud').onclick = () => saveSettings(false);
+$('loadCloud').onclick = () => loadSettings();
+$('signOut').onclick = async () => {
+  try {
+    if (prefsDirty) await saveSettings(true);
+    await auth.signOut(); cloudDocs = new Map(); archCache = null; prefs = initialPrefs(); prefsDirty = false; syncPrefsUI(); cloudUI();
+    settingsStatus('Signed out. Your signature was cleared from this tab; signatures already placed stay until you close the document.');
+  } catch (e) { settingsStatus('Sign out failed: ' + e.message); }
+};
+
+/* ============================================================
+   Boot
+   ============================================================ */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+document.fonts?.addEventListener?.('loadingdone', () => { for (const a of S.items) drawItemEl(a); });
+initWordSettings(); syncPrefsUI(); cloudUI(); refreshButtons(); connect(); updateArchiveCount(); checkHelper();
+if (!window.pdfjsLib || !window.PDFLib) status('Some libraries failed to load. Check the internet connection and reload.', true);
+</script>
+</body>
+</html>
