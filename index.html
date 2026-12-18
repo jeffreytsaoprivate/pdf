@@ -207,6 +207,7 @@ dialog::backdrop{background:#0f1f3a66}
       <button data-place="signature" disabled title="Place your signature">✍ <span class="tlabel">Signature</span></button>
       <button data-place="initials" disabled title="Place your initials">AB <span class="tlabel">Initials</span></button>
       <button data-place="text" disabled title="Place a text box (T)">T <span class="tlabel">Text</span></button>
+      <button data-place="name" disabled title="Place your printed name">👤 <span class="tlabel">Name</span></button>
       <button data-place="date" disabled title="Place today's date">📅 <span class="tlabel">Date</span></button>
       <button data-place="check" disabled class="icon" title="Place a check mark">✓</button>
       <button data-place="cross" disabled class="icon" title="Place a cross mark">✕</button>
@@ -278,6 +279,10 @@ dialog::backdrop{background:#0f1f3a66}
         <div class="row" style="justify-content:space-between"><h3 id="itemTitle">Text box</h3><span id="exportTag" class="tag"></span></div>
 
         <div id="textFields">
+          <div id="dateFields" class="two" hidden>
+            <div><label for="itemDate">Date</label><input id="itemDate" type="date"></div>
+            <div><label for="itemDateFmt">Format</label><select id="itemDateFmt"></select></div>
+          </div>
           <div class="field"><label for="itemText">Text</label><textarea id="itemText" rows="4"></textarea></div>
           <div class="field"><label for="itemFont">Font</label><select id="itemFont"></select></div>
           <div class="three">
@@ -365,6 +370,7 @@ dialog::backdrop{background:#0f1f3a66}
           <div class="row"><button class="primary" data-edit="initials">Create / replace</button><button class="danger" data-clear="initials">Remove</button></div>
         </div>
       </div>
+      <div class="field" style="margin-top:14px"><label for="printedName">Printed name (for the Name tool)</label><input id="printedName" maxlength="120" autocomplete="name" placeholder="e.g. Jeffrey Tsao, PhD"></div>
       <div class="divider"></div>
       <h2>Default text style</h2>
       <div class="field"><label for="defaultFont">Font</label><select id="defaultFont"></select></div>
@@ -373,7 +379,8 @@ dialog::backdrop{background:#0f1f3a66}
         <div><label for="defaultColor">Color</label><input id="defaultColor" type="color"></div>
         <div><label for="defaultDate">Date format</label><select id="defaultDate"></select></div>
       </div>
-      <div class="field row"><label class="inline"><input id="defaultBold" type="checkbox"> Bold</label><label class="inline"><input id="defaultItalic" type="checkbox"> Italic</label></div>
+      <div class="field row"><label class="inline"><input id="defaultBold" type="checkbox"> Bold</label><label class="inline"><input id="defaultItalic" type="checkbox"> Italic</label>
+        <label class="inline" style="margin-left:auto" title="Text that would run off the page is shrunk, but never below this size">Smallest auto-fit size <input id="minFont" type="number" min="4" max="72" step="0.5" style="width:70px"> pt</label></div>
       <div class="sample" id="styleSample">The quick brown fox — 01/31/2026</div>
       <div class="notice" id="settingsMsg" role="status" aria-live="polite">Changes save automatically.</div>
     </section>
@@ -573,18 +580,21 @@ for (const id of ['itemFont', 'defaultFont']) {
   sel.append(g1, g2);
 }
 
-const DATE_FORMATS = ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD', 'MMMM D, YYYY', 'MMM D, YYYY', 'D MMMM YYYY', 'DD.MM.YYYY'];
-for (const f of DATE_FORMATS) $('defaultDate').append(new Option(f, f));
+const DATE_FORMATS = ['MM/DD/YYYY', 'M/D/YYYY', 'MM/DD/YY', 'DD/MM/YYYY', 'YYYY-MM-DD', 'DD-MMM-YYYY', 'MMMM D, YYYY', 'MMM D, YYYY', 'D MMMM YYYY', 'DD.MM.YYYY', 'dddd, MMMM D, YYYY'];
 function formatDate(d, fmt) {
-  const M = d.toLocaleString('en-US', { month: 'long' });
-  const map = { YYYY: String(d.getFullYear()), MMMM: M, MMM: M.slice(0, 3), MM: String(d.getMonth() + 1).padStart(2, '0'), DD: String(d.getDate()).padStart(2, '0'), D: String(d.getDate()) };
-  return fmt.replace(/YYYY|MMMM|MMM|MM|DD|D/g, t => map[t]);
+  const M = d.toLocaleString('en-US', { month: 'long' }), W = d.toLocaleString('en-US', { weekday: 'long' });
+  const map = { YYYY: String(d.getFullYear()), YY: String(d.getFullYear()).slice(-2), MMMM: M, MMM: M.slice(0, 3), MM: String(d.getMonth() + 1).padStart(2, '0'), M: String(d.getMonth() + 1), dddd: W, ddd: W.slice(0, 3), DD: String(d.getDate()).padStart(2, '0'), D: String(d.getDate()) };
+  return fmt.replace(/YYYY|YY|MMMM|MMM|MM|M|dddd|ddd|DD|D/g, t => map[t]);
 }
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromIsoDay = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); };
+function fillDateFormats(sel, d = new Date()) { sel.replaceChildren(...DATE_FORMATS.map(f => new Option(formatDate(d, f), f))); }
+fillDateFormats($('defaultDate')); fillDateFormats($('itemDateFmt'));
 
 /* ============================================================
    State
    ============================================================ */
-const initialPrefs = () => ({ font: 'Helvetica', size: 12, color: '#172033', bold: false, italic: false, dateFormat: 'MM/DD/YYYY', signature: null, initials: null, archiveCloud: false, wordConverter: 'auto', msClientId: localStorage.getItem('signedit:msClientId') || '' });
+const initialPrefs = () => ({ font: 'Helvetica', size: 12, color: '#172033', bold: false, italic: false, dateFormat: 'MM/DD/YYYY', printedName: '', minFont: 6, signature: null, initials: null, archiveCloud: false, wordConverter: 'auto', msClientId: localStorage.getItem('signedit:msClientId') || '' });
 let prefs = initialPrefs();
 const S = {
   pdf: null, srcBytes: null, editable: true, pages: [], items: [], selected: null,
@@ -731,11 +741,30 @@ function drawItem(ctx, a, opts = {}) {
   ctx.restore();
   return clipped;
 }
-function fitText(a) { // grow-only so typing never hides text
-  if (a.type !== 'text' || !a.text) return;
-  const need = layoutText(a).height, p = S.pages[a.page];
-  if (need > a.h) { a.h = Math.min(need, p.h); if (a.y + a.h > p.h) a.y = Math.max(0, p.h - a.h); }
+/* Text boxes never run off the page. In order: the box narrows to the page edge (not below MIN_TEXT_W) and grows
+   downward to fit its text; if the text would still pass the bottom of the page, the font shrinks in 0.5 pt steps
+   down to the minimum size set in Settings; only then is the box moved back onto the page. Returns pt reduced. */
+const MIN_TEXT_W = 36;
+const minFont = () => clamp(num(prefs.minFont, 6), 4, 72);
+const shrinkStep = a => { a.size = Math.max(Math.min(minFont(), a.size), Math.round(a.size * 2 - 1) / 2); };
+function keepOnPage(a) { // shrink rather than move a text box that sticks out past the right or bottom edge
+  if (a.type !== 'text') return;
+  const p = S.pages[a.page];
+  if (a.x < 0) { a.w += a.x; a.x = 0; }
+  if (a.y < 0) { a.h += a.y; a.y = 0; }
+  if (a.x + a.w > p.w) a.w = Math.max(Math.min(MIN_TEXT_W, a.w), p.w - a.x);
+  if (a.y + a.h > p.h) a.h = Math.max(Math.min(a.size * (a.lineHeight || 1.2) + PAD * 2, a.h), p.h - a.y);
 }
+function fitText(a, { shrink = true } = {}) {
+  if (a.type !== 'text' || !a.text) return 0;
+  const p = S.pages[a.page], before = a.size, floor = Math.min(minFont(), a.size);
+  let need = layoutText(a).height;
+  if (shrink) while (need > p.h - Math.max(0, a.y) + .5 && a.size > floor) { shrinkStep(a); need = layoutText(a).height; }
+  if (need > a.h) a.h = Math.min(need, p.h);
+  if (a.y + a.h > p.h) a.y = Math.max(0, p.h - a.h); // already at the minimum size: move it up instead
+  return before - a.size;
+}
+function noteShrink(a, d) { if (d > 0) status(`Text reduced to ${a.size} pt so it fits on the page${a.size <= minFont() ? ' (minimum size reached)' : ''}.`); }
 function constrain(a) { const p = S.pages[a.page]; a.w = clamp(a.w, 2, p.w); a.h = clamp(a.h, 2, p.h); a.x = clamp(a.x, 0, p.w - a.w); a.y = clamp(a.y, 0, p.h - a.h); }
 
 /* Building new items */
@@ -753,15 +782,27 @@ function makeItem(kind, page, px, py) {
   } else if (kind === 'whiteout') {
     Object.assign(a, { type: 'text', kind, text: '', ...textDefaults(), bg: '#ffffff', w: 120, h: 22, x: px - 60, y: py - 11 });
   } else {
-    const t = textDefaults(), text = kind === 'date' ? formatDate(new Date(), prefs.dateFormat) : '';
+    const t = textDefaults(), today = new Date();
+    const text = kind === 'date' ? formatDate(today, prefs.dateFormat) : kind === 'name' ? prefs.printedName : '';
     Object.assign(a, { type: 'text', kind, text, ...t, x: px - PAD, y: py - PAD - t.size * t.lineHeight / 2, h: t.size * t.lineHeight + PAD * 2 });
-    if (kind === 'date') { measureCtx.font = fontCss(a); a.w = Math.ceil(measureCtx.measureText(text).width + PAD * 2 + 3); }
-    else a.w = Math.min(220, p.w - Math.max(0, a.x));
+    if (kind === 'date') Object.assign(a, { dateValue: isoDay(today), dateFormat: prefs.dateFormat });
+    if (kind === 'date' || kind === 'name') fitWidth(a);
+    else a.w = Math.max(MIN_TEXT_W, Math.min(220, p.w - Math.max(0, a.x)));
   }
+  if (a.type === 'text') { keepOnPage(a); fitText(a); }
   constrain(a);
   return a;
 }
-const KIND_LABEL = { signature: 'Signature', initials: 'Initials', text: 'Text box', date: 'Date', check: 'Check mark', cross: 'Cross mark', whiteout: 'White-out', image: 'Image' };
+function fitWidth(a, { shrink = true } = {}) { // one-line boxes (date, name) hug their text, shrinking to fit the page width
+  const p = S.pages[a.page], before = a.size, floor = Math.min(minFont(), a.size), room = p.w - Math.max(0, a.x);
+  const need = () => { measureCtx.font = fontCss(a); return Math.ceil(Math.max(...String(a.text).split('\n').map(l => measureCtx.measureText(l).width)) + PAD * 2 + 3); };
+  let n = need();
+  if (shrink) while (n > room && a.size > floor) { shrinkStep(a); n = need(); }
+  a.w = Math.min(Math.max(n, 8), p.w); // still too wide at the minimum size: constrain() moves it left
+  a.h = layoutText(a).height;
+  return before - a.size;
+}
+const KIND_LABEL = { signature: 'Signature', initials: 'Initials', name: 'Name', text: 'Text box', date: 'Date', check: 'Check mark', cross: 'Cross mark', whiteout: 'White-out', image: 'Image' };
 const labelOf = a => KIND_LABEL[a.kind] || (a.type === 'text' ? 'Text box' : a.type === 'mark' ? 'Mark' : 'Image');
 
 /* ============================================================
@@ -936,6 +977,11 @@ function beginPlace(kind) {
   if (!S.pdf || S.busy) return;
   if (S.placing?.kind === kind) { cancelPlace(); return; }
   if ((kind === 'signature' || kind === 'initials') && !prefs[kind]) { openStampDialog(kind, () => beginPlace(kind)); return; }
+  if (kind === 'name' && !prefs.printedName.trim()) {
+    const n = prompt('Your name as it should be printed on documents (you can change it later in Settings):', auth?.currentUser?.displayName || '');
+    if (!n || !n.trim()) return;
+    prefs.printedName = n.trim().slice(0, 120); prefsChanged(); syncPrefsUI();
+  }
   endEdit(); cancelPlace();
   S.placing = { kind };
   document.body.classList.add('placing');
@@ -959,6 +1005,7 @@ function placeAt(kind, pt, sticky = false) {
   S.items.push(a); renderPageItems(pt.page); updateThumbCounts(); select(a.id); refreshButtons();
   if (!sticky) cancelPlace();
   if (a.type === 'text' && !a.text && !a.bg) startEdit(a, true);
+  else if (a.type === 'text' && a.size < prefs.size) noteShrink(a, prefs.size - a.size);
   else status(`${labelOf(a)} added. Drag to move; use the corners to resize.`);
 }
 pagesHost.addEventListener('pointermove', e => {
@@ -1023,7 +1070,7 @@ const endGesture = e => {
   const g = S.gesture; if (!g || (e && e.pointerId !== g.pid)) return;
   S.gesture = null;
   const a = itemById(g.id);
-  if (a && g.changed && g.handle && a.type === 'text') { fitText(a); drawItemEl(a); refreshGeometry(a); }
+  if (a && g.changed && g.handle && a.type === 'text') { noteShrink(a, fitText(a)); drawItemEl(a); refreshInspector(); }
 };
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pagesHost.addEventListener(ev, endGesture);
 
@@ -1047,7 +1094,7 @@ function startEdit(a, fresh = false) {
   ta.addEventListener('input', () => {
     const ed = S.editing; if (!ed) return;
     if (!ed.pushed) { S.history.push(ed.snap); S.future = []; ed.pushed = true; S.dirty = true; }
-    a.text = ta.value; fitText(a); drawItemEl(a); refreshGeometry(a); $('itemText').value = a.text; scheduleDraft(); refreshButtons();
+    a.text = ta.value; const d = fitText(a); if (d) { styleEditor(); noteShrink(a, d); $('itemSize').value = a.size; } drawItemEl(a); refreshGeometry(a); $('itemText').value = a.text; scheduleDraft(); refreshButtons();
   });
   ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); endEdit(); } });
   ta.addEventListener('blur', () => setTimeout(() => { if (S.editing?.ta === ta) endEdit(); }, 0));
@@ -1081,6 +1128,8 @@ function refreshInspector() {
   refreshGeometry(a);
   const tag = $('exportTag');
   if (a.type === 'text') {
+    $('dateFields').hidden = a.kind !== 'date';
+    if (a.kind === 'date') { $('itemDate').value = a.dateValue || isoDay(new Date()); fillDateFormats($('itemDateFmt'), fromIsoDay($('itemDate').value)); $('itemDateFmt').value = DATE_FORMATS.includes(a.dateFormat) ? a.dateFormat : prefs.dateFormat; }
     if (document.activeElement !== $('itemText')) $('itemText').value = a.text;
     $('itemFont').value = fontId(a.font); $('itemSize').value = a.size; $('itemLH').value = a.lineHeight; $('itemColor').value = a.color;
     $('boldBtn').setAttribute('aria-pressed', !!a.bold); $('italicBtn').setAttribute('aria-pressed', !!a.italic);
@@ -1094,14 +1143,17 @@ function refreshInspector() {
   else { $('markColor').value = a.color; $('markStroke').value = round1(a.stroke); tag.hidden = true; }
   drawItemEl(a);
 }
-function edit(key, mutate) { // coalesced edit of the selected item
+function edit(key, mutate, { shrink = true } = {}) { // coalesced edit of the selected item
   const a = chosen(); if (!a || S.busy) return;
-  checkpoint(key); mutate(a); if (a.type === 'text') fitText(a); constrain(a); drawItemEl(a); refreshInspector(); if (S.editing) styleEditor();
+  checkpoint(key); mutate(a); if (a.type === 'text') { keepOnPage(a); noteShrink(a, fitText(a, { shrink })); } constrain(a); drawItemEl(a); refreshInspector(); if (S.editing) styleEditor();
 }
 $('itemText').addEventListener('input', e => edit('text:' + S.selected, a => { a.text = e.target.value; }));
 $('itemText').addEventListener('blur', () => S.lastKey = null);
+function redate(a) { a.text = formatDate(fromIsoDay(a.dateValue), a.dateFormat || prefs.dateFormat); fitWidth(a); }
+$('itemDate').onchange = e => { if (!e.target.value || chosen()?.dateValue === e.target.value) return; edit(null, a => { if (a.kind !== 'date') return; a.dateValue = e.target.value; a.dateFormat ||= prefs.dateFormat; redate(a); }); };
+$('itemDateFmt').onchange = e => chosen()?.dateFormat !== e.target.value && edit(null, a => { if (a.kind !== 'date') return; a.dateFormat = e.target.value; a.dateValue ||= isoDay(new Date()); redate(a); });
 $('itemFont').onchange = e => edit(null, a => { a.font = fontId(e.target.value); });
-$('itemSize').onchange = e => edit(null, a => { a.size = clamp(num(e.target.value, a.size), 4, 200); });
+$('itemSize').onchange = e => edit(null, a => { a.size = clamp(num(e.target.value, a.size), 4, 200); }, { shrink: false }); // a size you type is kept as is
 $('itemLH').onchange = e => edit(null, a => { a.lineHeight = clamp(num(e.target.value, a.lineHeight), .8, 3); });
 $('itemColor').addEventListener('input', e => edit('color:' + S.selected, a => { a.color = e.target.value; }));
 $('boldBtn').onclick = () => edit(null, a => { a.bold = !a.bold; });
@@ -1121,7 +1173,8 @@ for (const [id, k] of [['itemX', 'x'], ['itemY', 'y'], ['itemW', 'w'], ['itemH',
 
 function deleteItem() { const a = chosen(); if (!a || S.busy) return; endEdit(); checkpoint(); S.items = S.items.filter(i => i !== a); S.selected = null; renderAllItems(); refreshInspector(); refreshButtons(); }
 function duplicate(a = chosen(), page = a?.page, offset = 12) {
-  if (!a) return null; const b = { ...a, id: uid(), page, x: a.x + offset, y: a.y + offset }; constrain(b); S.items.push(b); return b;
+  if (!a) return null; const b = { ...a, id: uid(), page, x: a.x + offset, y: a.y + offset };
+  if (b.type === 'text') { keepOnPage(b); fitText(b); } constrain(b); S.items.push(b); return b;
 }
 $('deleteBtn').onclick = deleteItem;
 $('duplicateBtn').onclick = () => { const a = chosen(); if (!a) return; checkpoint(); const b = duplicate(a); renderPageItems(b.page); updateThumbCounts(); select(b.id); refreshButtons(); };
@@ -1812,7 +1865,7 @@ $('stampSave').onclick = async () => {
    ============================================================ */
 function syncPrefsUI() {
   $('defaultFont').value = fontId(prefs.font); $('defaultSize').value = prefs.size; $('defaultColor').value = prefs.color; $('defaultDate').value = prefs.dateFormat;
-  $('defaultBold').checked = prefs.bold; $('defaultItalic').checked = prefs.italic; $('archiveCloud').checked = !!prefs.archiveCloud; showStorageInfo(); wordSettingsUI();
+  $('defaultBold').checked = prefs.bold; $('defaultItalic').checked = prefs.italic; if (document.activeElement !== $('printedName')) $('printedName').value = prefs.printedName || ''; $('minFont').value = minFont(); $('archiveCloud').checked = !!prefs.archiveCloud; showStorageInfo(); wordSettingsUI();
   for (const slot of ['signature', 'initials']) {
     const prev = $('prev-' + slot); prev.replaceChildren();
     if (prefs[slot]) { const im = document.createElement('img'); im.src = prefs[slot]; im.alt = slot + ' preview'; prev.append(im); }
@@ -1822,6 +1875,8 @@ function syncPrefsUI() {
   const sm = $('styleSample'); sm.style.font = fontCss({ ...prefs, font: fontId(prefs.font) }, Math.min(prefs.size * 1.333, 40)); sm.style.color = prefs.color;
   sm.textContent = 'The quick brown fox — ' + formatDate(new Date(), prefs.dateFormat);
 }
+$('minFont').onchange = e => { prefs.minFont = clamp(num(e.target.value, 6), 4, 72); e.target.value = prefs.minFont; prefsChanged(); };
+$('printedName').onchange = e => { prefs.printedName = e.target.value.trim().slice(0, 120); prefsChanged(); };
 for (const [id, key] of [['defaultFont', 'font'], ['defaultSize', 'size'], ['defaultColor', 'color'], ['defaultDate', 'dateFormat'], ['defaultBold', 'bold'], ['defaultItalic', 'italic']]) $(id).onchange = () => {
   const el = $(id); prefs[key] = el.type === 'checkbox' ? el.checked : key === 'size' ? clamp(num(el.value, 12), 4, 200) : key === 'font' ? fontId(el.value) : el.value;
   syncPrefsUI(); prefsChanged();
@@ -1884,7 +1939,7 @@ function cloudUI() {
 const userRef = (user = auth?.currentUser) => { if (!user || !db) throw Error('Sign in first.'); return db.collection('users').doc(user.uid).collection('settings').doc('documentSigner'); };
 function parseCloud(d) {
   const okStamp = s => isPng(s) && s.length <= 700000 ? s : null;
-  return { font: fontId(d.font), size: clamp(num(d.size, 12), 4, 200), color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#172033', bold: !!d.bold, italic: !!d.italic, dateFormat: DATE_FORMATS.includes(d.dateFormat) ? d.dateFormat : 'MM/DD/YYYY', signature: okStamp(d.signature), initials: okStamp(d.initials), archiveCloud: !!d.archiveCloud,
+  return { font: fontId(d.font), size: clamp(num(d.size, 12), 4, 200), color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#172033', bold: !!d.bold, italic: !!d.italic, dateFormat: DATE_FORMATS.includes(d.dateFormat) ? d.dateFormat : 'MM/DD/YYYY', printedName: typeof d.printedName === 'string' ? d.printedName.slice(0, 120) : '', minFont: clamp(num(d.minFont, 6), 4, 72), signature: okStamp(d.signature), initials: okStamp(d.initials), archiveCloud: !!d.archiveCloud,
     wordConverter: ['auto', 'local', 'online'].includes(d.wordConverter) ? d.wordConverter : 'auto', msClientId: /^[0-9a-f-]{36}$/i.test(d.msClientId || '') ? d.msClientId : (localStorage.getItem('signedit:msClientId') || '') };
 }
 async function loadSettings({ onSignIn = false } = {}) {
