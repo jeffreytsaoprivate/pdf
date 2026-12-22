@@ -1333,7 +1333,7 @@ function drawFieldHint(ctx, a) { // editor only: never exported
   ctx.fillStyle = 'rgba(36,88,211,.08)'; ctx.fillRect(a.x, a.y, a.w, a.h);
   ctx.strokeStyle = '#2458d3'; ctx.lineWidth = .8; ctx.setLineDash([3, 2]); ctx.strokeRect(a.x + .4, a.y + .4, a.w - .8, a.h - .8); ctx.setLineDash([]);
   const fs = clamp(a.h * .5, 5, 10); ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.fillStyle = '#2458d3'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  ctx.fillText(FIELD_HINT[a.fieldKind] || 'Field', a.x + 3, a.y + a.h / 2);
+  ctx.fillText((FIELD_HINT[a.fieldKind] || 'Field') + (a.other ? ' · someone else' : ''), a.x + 3, a.y + a.h / 2);
 }
 function radioGroupFor(page) {
   const L = S.lastRadio;
@@ -1350,7 +1350,8 @@ function toggleBox(a, value = !a.checked) {
 }
 
 /* ---------- Finding fields ---------- */
-const OTHER_NAME = /compan|business|organi[sz]|institut|employer|entity|bank|firm|vendor|supplier|patient|child|spouse|beneficiar|witness|father|mother|parent|guardian|emergency|contact|school|account|product|project|study|street|city|user ?name|file/i;
+const OTHER_NAME = /compan|business|organi[sz]|institut|employer|entity|bank|firm|vendor|supplier|patient|child|spouse|beneficiar|witness|emergency|contact|school|account|product|project|study|street|city|user ?name|file/i;
+const OTHER_PARTY = /researcher|investigator|interviewer|witness|physician|doctor|clinician|nurse|notary|staff|person obtaining|obtaining consent|official use|office use|for office|examiner/i;
 const NOT_TODAY = /birth|\bdob\b|expir|effective|start|end date|issue|hire|admission|discharge|onset|due/i;
 function classifyLabel(raw) {
   const s = String(raw || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\[\]\d.]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1369,7 +1370,8 @@ const overlapRatio = (a, b) => {
 async function formWidgets(i) {
   const p = S.pages[i]; let annots = [];
   try { annots = await p.ref.getAnnotations({ intent: 'display' }); } catch { }
-  return annots.filter(an => an.subtype === 'Widget' && an.rect && !an.hidden && !an.readOnly);
+  // Read-only fields are included: many finished forms lock every field, but the app writes over the page anyway.
+  return annots.filter(an => an.subtype === 'Widget' && an.rect && !an.hidden && !an.noView);
 }
 function widgetRect(p, an) {
   const r = p.vp.convertToViewportRectangle(an.rect);
@@ -1452,17 +1454,28 @@ async function shapeBoxes(i) {
   for (const r of radios) { if (Math.abs(r.y - lastY) > r.h * .6) { row++; lastY = r.y; } r.group = `Row ${i + 1}.${row}`; }
   return out;
 }
+function printedLabelFor(lines, r) { // text to the left of a field on its own row (the closest line), or just above it
+  const target = r.y + r.h * .75, left = L => L.runs.filter(q => q.x + q.w <= r.x + 4);
+  const L = lines.filter(L => L.y >= r.y - 2 && L.y <= r.y + r.h + 4 && left(L).length).sort((a, b) => Math.abs(a.y - target) - Math.abs(b.y - target))[0];
+  let t = L ? left(L).map(q => q.s).join(' ') : '';
+  t = (t.split(/_{2,}|\.{6,}|\s{3,}|\|/).map(x => x.trim()).filter(Boolean).pop() || '');
+  if (!t) { const above = lines.filter(L => L.y < r.y + 2 && L.y > r.y - 16).pop(); if (above) t = above.runs.filter(q => q.x < r.x + r.w && q.x + q.w > r.x - 4).map(q => q.s).join(' '); }
+  return t.split(/\s+/).slice(-8).join(' ');
+}
+const GENERIC_NAME = /^(text|check ?box|field|textfield|untitled)[\s_]*(field)?[\s_]*\d*$/i;
 async function findFieldsOnPage(i) {
   const p = S.pages[i], found = [];
   const widgets = await formWidgets(i);
+  const lines = widgets.length ? await textLines(p).catch(() => []) : [];
   for (const an of widgets) { // 1) the PDF's own form fields
     const r = widgetRect(p, an); if (r.w < 4 || r.h < 4) continue;
-    const label = an.alternativeText || an.fieldName || '';
+    const printed = printedLabelFor(lines, r), name = GENERIC_NAME.test(an.fieldName || '') ? '' : an.fieldName;
+    const label = [an.alternativeText, printed, name].find(x => classifyLabel(x)) || an.alternativeText || printed || an.fieldName || '';
     if (an.fieldType === 'Btn' && (an.checkBox || an.radioButton)) {
       const checked = an.checkBox ? an.fieldValue === an.exportValue : an.fieldValue === an.buttonValue;
       found.push({ ...r, box: an.checkBox ? 'checkbox' : 'radio', checked, group: an.radioButton ? 'Form: ' + an.fieldName : undefined, acro: { name: an.fieldName, value: an.checkBox ? an.exportValue : an.buttonValue } });
-    } else if (an.fieldType === 'Sig') found.push({ ...r, kind: 'signature', acro: { name: an.fieldName }, center: true });
-    else if (an.fieldType === 'Tx' && !an.fieldValue) found.push({ ...r, kind: classifyLabel(label) || 'text', label, acro: { name: an.fieldName }, center: true, multi: !!an.multiLine });
+    } else if (an.fieldType === 'Sig') found.push({ ...r, kind: 'signature', label, other: OTHER_PARTY.test(label), acro: { name: an.fieldName }, center: true });
+    else if (an.fieldType === 'Tx' && !an.fieldValue) found.push({ ...r, kind: classifyLabel(label) || 'text', label, other: OTHER_PARTY.test(label), acro: { name: an.fieldName }, center: true, multi: !!an.multiLine });
   }
   if (!widgets.some(w => w.fieldType === 'Tx' || w.fieldType === 'Sig')) { // 2) printed cues on flat documents
     const lines = await textLines(p);
@@ -1472,7 +1485,7 @@ async function findFieldsOnPage(i) {
           const x0 = charX(r, m.index), x1 = charX(r, m.index + m[0].length); if (x1 - x0 < 24) continue;
           const lab = leftLabel(line, r, m.index, x0), below = captionBelow(lines, li, x0, x1, r.y, r.fh);
           const kind = classifyLabel(lab) || classifyLabel(below) || 'text', h = Math.max(r.fh * 1.5, 14);
-          found.push({ x: x0, y: r.y + r.fh * .2 - h, w: x1 - x0, h, kind, label: lab || below });
+          found.push({ x: x0, y: r.y + r.fh * .2 - h, w: x1 - x0, h, kind, label: lab || below, other: OTHER_PARTY.test(lab + ' ' + below) });
         }
         const mm = /\b(signature|sign here|date signed|date|print(?:ed)? name|full name|name|initials)\s*:\s*$/i.exec(r.s);
         if (mm) { // "Date:" with blank space after it
@@ -1491,13 +1504,20 @@ async function findFieldsOnPage(i) {
     });
     found.push(...await shapeBoxes(i));
   }
+  // A plain "Date:" line right under someone else's signature or name belongs to them too.
+  const fieldsOnly = found.filter(f => !f.box).sort((a, b) => a.y - b.y);
+  fieldsOnly.forEach((f, k) => {
+    if (f.other || f.kind !== 'date' || OTHER_PARTY.test(f.label || '')) return;
+    const above = fieldsOnly.slice(0, k).filter(g => g.y + g.h <= f.y + 2 && f.y - (g.y + g.h) < 30).pop();
+    if (above?.other) f.other = true;
+  });
   return found;
 }
 function itemFromFound(i, f) {
   const base = { id: uid(), page: i, x: f.x, y: f.y, w: f.w, h: f.h, auto: true };
   if (f.acro) base.acro = f.acro;
   if (f.box) return { ...base, type: 'box', kind: f.box, style: 'check', checked: !!f.checked, outline: false, color: prefs.color, stroke: Math.max(.6, Math.min(f.w, f.h) * .09), group: f.group };
-  return { ...base, type: 'field', fieldKind: f.kind, label: f.label || '', center: !!f.center, multi: !!f.multi };
+  return { ...base, type: 'field', fieldKind: f.kind, label: f.label || '', other: !!f.other, center: !!f.center, multi: !!f.multi };
 }
 async function detectFields({ auto = false } = {}) {
   if (!S.pdf || S.busy) return;
@@ -1518,14 +1538,17 @@ async function detectFields({ auto = false } = {}) {
   if (auto) S.items.push(...add); else { checkpoint(); S.items.push(...add); }
   renderAllItems(); refreshButtons();
   const nf = add.filter(a => a.type === 'field').length, nb = add.length - nf;
-  status(`Found ${nf ? `${nf} field${nf === 1 ? '' : 's'}` : ''}${nf && nb ? ' and ' : ''}${nb ? `${nb} check box${nb === 1 ? '' : 'es'}` : ''}${fromForm ? " in this PDF's form" : ''}. Click one to fill it.`);
+  status(`Found ${nf ? `${nf} field${nf === 1 ? '' : 's'}` : ''}${nf && nb ? ' and ' : ''}${nb ? `${nb} check box${nb === 1 ? '' : 'es'}` : ''}${fromForm ? " in this PDF's form" : ''}. Click one to fill it.`
+    + (S.editable ? '' : ' This PDF is locked against changes, so it will be saved as a flattened copy (text stays searchable).'), !S.editable);
 }
 function updateFieldBar() {
   const left = S.items.filter(a => a.type === 'field');
   if (!left.length || S.fieldBarClosed) { $('fieldBar').hidden = true; return; }
   const c = {}; for (const a of left) c[a.fieldKind] = (c[a.fieldKind] || 0) + 1;
   $('fieldBarText').textContent = `${left.length} field${left.length === 1 ? '' : 's'} to fill: ` + Object.entries(c).map(([k, n]) => `${n} ${n === 1 ? FIELD_ONE[k] : FIELD_MANY[k]}`).join(', ') + '. Click one on the page to fill it.';
-  $('fillAllBtn').hidden = !left.some(a => a.fieldKind !== 'text');
+  const others = left.filter(a => a.other).length;
+  if (others) $('fieldBarText').textContent += ` ${others} ${others === 1 ? 'looks' : 'look'} like someone else's (e.g. researcher or witness), so "Fill mine" skips ${others === 1 ? 'it' : 'them'}.`;
+  $('fillAllBtn').hidden = !left.some(a => a.fieldKind !== 'text' && !a.other);
   $('fieldBar').hidden = false;
 }
 const initialsOf = n => String(n || '').split(',')[0].trim().split(/\s+/).filter(w => /^\p{L}/u.test(w)).map(w => w[0].toUpperCase()).join('');
@@ -1572,7 +1595,7 @@ async function fillField(a, batch = false) {
   return b;
 }
 $('fillAllBtn').onclick = async () => {
-  const todo = S.items.filter(a => a.type === 'field' && a.fieldKind !== 'text');
+  const todo = S.items.filter(a => a.type === 'field' && a.fieldKind !== 'text' && !a.other);
   if (!todo.length) return;
   const c = {}; for (const a of todo) c[a.fieldKind] = (c[a.fieldKind] || 0) + 1;
   const list = Object.entries(c).map(([k, n]) => `• ${n} ${n === 1 ? FIELD_ONE[k] : FIELD_MANY[k]}`).join('\n');
@@ -1654,7 +1677,7 @@ async function convertItem(a, t) {
     if (wasBox && a.acro) b.acro = a.acro;
     if (t === 'radio') b.group = a.kind === 'radio' ? a.group : radioGroupFor(a.page);
   } else {
-    b = { id: uid(), page: a.page, type: 'field', fieldKind: t, label: a.label || '', center: !!slot.center, multi: !!slot.multi, x: slot.x, y: slot.y, w: slot.w, h: slot.h, auto: true };
+    b = { id: uid(), page: a.page, type: 'field', fieldKind: t, label: a.label || '', other: !!a.other, center: !!slot.center, multi: !!slot.multi, x: slot.x, y: slot.y, w: slot.w, h: slot.h, auto: true };
     if (formText) b.acro = formText;
   }
   constrain(b);
@@ -1970,17 +1993,29 @@ window.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) e.prev
 /* ============================================================
    Export
    ============================================================ */
+// For PDFs that are encrypted or locked against changes: each page is rendered as an image (like printing it),
+// with the page's text added invisibly so the saved copy can still be searched and copied from.
 async function rasterizedCopy() {
-  const out = await PDFLib.PDFDocument.create();
+  const out = await PDFLib.PDFDocument.create(), font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
   for (let i = 0; i < S.pages.length; i++) {
     status(`Flattening page ${i + 1} of ${S.pages.length}…`);
-    const p = S.pages[i], scale = Math.min(2.5, Math.sqrt(20e6 / (p.w * p.h)));
+    const p = S.pages[i], scale = Math.min(1.75, Math.sqrt(16e6 / (p.w * p.h))); // ~125 dpi: sharp on screen and in print
     const vp = p.ref.getViewport({ scale }), c = document.createElement('canvas');
     c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
     await p.ref.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
-    const jpg = await out.embedJpg(dataUrlBytes(c.toDataURL('image/jpeg', .9)));
-    out.addPage([p.w, p.h]).drawImage(jpg, { x: 0, y: 0, width: p.w, height: p.h });
+    const jpg = await out.embedJpg(dataUrlBytes(c.toDataURL('image/jpeg', .82)));
+    const page = out.addPage([p.w, p.h]); page.drawImage(jpg, { x: 0, y: 0, width: p.w, height: p.h });
     c.width = c.height = 1;
+    try {
+      for (const it of (await p.ref.getTextContent()).items) {
+        if (!it.str || !it.str.trim() || !it.width) continue;
+        const m = pdfjsLib.Util.transform(p.vp.transform, it.transform);
+        if (m[0] <= 0 || Math.abs(m[1]) > .05 * m[0]) continue;
+        const text = [...it.str].filter(ch => winAnsiOK(ch)).join(''); if (!text.trim()) continue;
+        const unit = font.widthOfTextAtSize(text, 1); if (!unit) continue;
+        page.drawText(text, { x: m[4], y: p.h - m[5], size: clamp(it.width / unit, 1, Math.hypot(m[2], m[3]) * 3), font, opacity: 0 });
+      }
+    } catch { /* text layer is best effort */ }
   }
   return out;
 }
@@ -2090,7 +2125,7 @@ async function exportPdf() {
     let archived = '';
     try { await archiveSigned({ name, blob, signedAt }); archived = ' and added to Signed docs'; }
     catch (err) { archived = ' (could not add to Signed docs: ' + err.message + ')'; }
-    status(`Saved ${name} (${(bytes.length / 1024).toFixed(0)} KB)${archived}${rasterCount ? ` · ${rasterCount} text box${rasterCount === 1 ? '' : 'es'} embedded as image` : ''}.`);
+    status(`Saved ${name} (${(bytes.length / 1024).toFixed(0)} KB${S.editable ? '' : ', flattened because the original is locked'})${archived}${rasterCount ? ` · ${rasterCount} text box${rasterCount === 1 ? '' : 'es'} embedded as image` : ''}.`);
   } catch (e) { status('PDF export failed: ' + e.message, true); }
   finally { setBusy(false); }
 }
