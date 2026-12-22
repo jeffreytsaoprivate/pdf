@@ -156,7 +156,7 @@ dialog::backdrop{background:#0f1f3a66}
 #uploadPreview{max-width:100%;max-height:180px;display:block;margin:0 auto}
 .uploadBox{border:1px dashed #becbdb;border-radius:9px;padding:14px;text-align:center;background:repeating-conic-gradient(#f0f3f7 0% 25%,#fff 0% 50%) 50%/18px 18px;min-height:120px;display:grid;place-items:center}
 
-.fieldmenu{position:absolute;z-index:6;display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #c9d6f5;border-radius:8px;box-shadow:0 4px 14px #152b4730;white-space:nowrap}
+.fieldmenu{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:#fff;border:1px solid #c9d6f5;border-radius:8px;box-shadow:0 4px 14px #152b4730;white-space:nowrap;box-sizing:border-box}
 .fieldmenu button{padding:3px 7px;font-size:11.5px;font-weight:600;border:0;border-radius:5px}
 .fieldmenu button.active{background:var(--accent2);color:var(--accent)}
 .fieldbar{position:sticky;top:-12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid #c9d6f5;border-radius:10px;padding:8px 12px;margin:0 auto 14px;max-width:760px;box-shadow:0 4px 16px #152b4718;font-size:13px}
@@ -179,14 +179,47 @@ dialog::backdrop{background:#0f1f3a66}
 .hidden,[hidden]{display:none!important}
 
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 260px}.side{display:none}.toolbar .sep{display:none}}
+/* Phones: header and tool row stay put at the top, only the document scrolls, and Properties is a bottom panel */
+.sheetToggle{display:none}
 @media(max-width:680px){
-  .top{padding:0 10px}.top .pill{display:none}
-  .layout{display:flex;flex-direction:column}
-  .work{min-height:60vh;padding:12px}
-  .inspector{border-left:0;border-top:1px solid var(--line);max-height:none}
-  .settingsgrid,.stamps{grid-template-columns:1fr}
-  .toolbar{padding:6px 8px}.toolbar button{font-size:12px;padding:6px 8px}
-  .tlabel{display:none}
+  body{height:100dvh;min-height:0;overflow:hidden}
+  .top{height:auto;min-height:50px;padding:6px 8px;gap:6px}
+  .brand span:last-child{display:none}.mark{width:30px;height:30px;font-size:17px}
+  .top .pill{display:none}
+  .nav{gap:4px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav button{font-size:12.5px;padding:6px 9px}
+  #archive,#settings{min-height:0}
+  .toolbar{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:6px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative}
+  .toolbar::-webkit-scrollbar,.nav::-webkit-scrollbar{display:none}
+  .toolbar button{font-size:15px;padding:8px 10px;min-width:40px;flex:none}
+  .toolbar .group{flex:none}
+  .tlabel,.toolbar .sep,#zoomSel,#prevBtn,#nextBtn,#pageCount{display:none}
+  #exportBtn{position:sticky;right:0;font-size:13px;box-shadow:-10px 0 10px -4px #fff}
+  #busyLabel{flex:none}
+  .layout{display:flex;flex-direction:column;min-height:0;flex:1}
+  .work{flex:1;min-height:0;padding:10px 8px 20px;touch-action:pan-x pan-y}
+  .has-selection .work{padding-bottom:48dvh}
+  #pages{gap:12px}
+  .fieldbar{position:static;font-size:12px;padding:6px 8px;margin-bottom:10px;gap:6px}
+  .fieldbar button{font-size:12px;padding:5px 8px}
+  /* Properties: hidden until something is selected, then a bottom panel that can be collapsed */
+  .inspector{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:46dvh;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;
+    box-shadow:0 -6px 24px #152b4726;padding:6px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s ease}
+  .has-selection .inspector{transform:none}
+  .inspector .eyebrow,#noSelection{display:none}
+  .inspector.collapsed{max-height:none;overflow:hidden}
+  .inspector.collapsed #properties>*:not(.sheetHead){display:none}
+  .collapsed-sheet .work{padding-bottom:70px}
+  .sheetToggle{display:inline-flex;margin-left:auto}
+  .sheetHead{position:sticky;top:-6px;background:#fff;padding:6px 0;z-index:1}
+  .sheetHead::before{content:"";position:absolute;left:50%;top:0;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#d0d7e2}
+  .status{height:auto;min-height:26px;padding:4px 10px;font-size:11.5px}
+  #statusRight{display:none}
+  input,select,textarea{font-size:16px}       /* stops iPhone zooming in when a field is tapped */
+  .settingsgrid,.stamps,.two{grid-template-columns:1fr}
+  .settings,.archive{padding:16px 12px 60px}
+  .fieldmenu button{font-size:13px;padding:7px 9px}
+  dialog{width:96vw}
 }
 </style>
 </head>
@@ -241,7 +274,7 @@ dialog::backdrop{background:#0f1f3a66}
     </div>
     <span class="spacer"></span>
     <span id="busyLabel">Working…</span>
-    <button class="primary" id="exportBtn" disabled>↓ Save as PDF</button>
+    <button class="primary" id="exportBtn" disabled>↓ <span class="tlabel">Save as&nbsp;</span>PDF</button>
   </div>
 
   <div class="layout">
@@ -290,7 +323,8 @@ dialog::backdrop{background:#0f1f3a66}
       </div>
 
       <div id="properties" hidden>
-        <div class="row" style="justify-content:space-between"><h3 id="itemTitle">Text box</h3><span id="exportTag" class="tag"></span></div>
+        <div class="row sheetHead" style="justify-content:space-between"><h3 id="itemTitle">Text box</h3><span id="exportTag" class="tag"></span>
+          <button id="sheetToggle" class="sheetToggle icon" aria-label="Collapse properties" title="Collapse">▾</button><button id="sheetClose" class="sheetToggle icon" aria-label="Deselect" title="Done">✓</button></div>
 
         <div id="textFields">
           <div id="dateFields" class="two" hidden>
@@ -937,7 +971,7 @@ function updateThumbCounts() {
   updateFieldBar();
 }
 let scrollRAF = 0;
-work.addEventListener('scroll', () => { if (scrollRAF) return; scrollRAF = requestAnimationFrame(() => { scrollRAF = 0; trackCurrent(); }); });
+work.addEventListener('scroll', () => { if (scrollRAF) return; scrollRAF = requestAnimationFrame(() => { scrollRAF = 0; trackCurrent(); if (typeof positionFieldMenu === 'function') positionFieldMenu(); }); });
 function trackCurrent() {
   if (!S.pages.length) return;
   const mid = work.getBoundingClientRect().top + work.clientHeight * 0.35;
@@ -968,6 +1002,17 @@ work.addEventListener('wheel', e => {
   if (!(e.ctrlKey || e.metaKey) || !S.pdf) return;
   e.preventDefault(); setZoom('custom', S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
 }, { passive: false });
+// Pinch to zoom on touch screens
+let pinch = null;
+const touchDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+work.addEventListener('touchstart', e => { if (e.touches.length === 2 && S.pdf) { pinch = { d: touchDist(e.touches), z: S.zoom }; S.gesture = null; } }, { passive: true });
+work.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const z = clamp(pinch.z * touchDist(e.touches) / pinch.d, .25, 4);
+  if (Math.abs(z - S.zoom) / S.zoom > .06) setZoom('custom', z);
+}, { passive: false });
+work.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 let roTimer; new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(() => { if (S.pdf && !$('editor').hidden && S.zoomMode !== 'custom') relayout(true); }, 120); }).observe(work);
 
 /* ============================================================
@@ -1010,7 +1055,13 @@ function select(id) {
   const prev = S.selected; S.selected = id;
   for (const x of [prev, id]) { const el = els.get(x); if (el) el.classList.toggle('selected', x === id); }
   const a = chosen(); if (a) drawItemEl(a);
-  S.lastKey = null; refreshInspector(); positionFieldMenu();
+  S.lastKey = null; refreshInspector();
+  if (a && isPhone()) requestAnimationFrame(() => { // scroll so the item isn't hidden behind the bottom panel
+    const el = els.get(a.id); if (!el) return; const r = el.getBoundingClientRect(), v = visibleWorkRect();
+    if (r.bottom > v.bottom - 12) work.scrollBy({ top: r.bottom - v.bottom + 60, behavior: 'smooth' });
+    else if (r.top < v.top + 50) work.scrollBy({ top: r.top - v.top - 60, behavior: 'smooth' });
+  });
+  positionFieldMenu();
 }
 
 /* ============================================================
@@ -1167,8 +1218,17 @@ function endEdit() {
    Inspector
    ============================================================ */
 function refreshGeometry(a) { for (const [id, k] of [['itemX', 'x'], ['itemY', 'y'], ['itemW', 'w'], ['itemH', 'h']]) if (document.activeElement !== $(id)) $(id).value = round1(a[k]); }
+const isPhone = () => window.matchMedia('(max-width: 680px)').matches;
+$('sheetToggle').onclick = () => {
+  const c = !document.querySelector('.inspector').classList.contains('collapsed');
+  document.querySelector('.inspector').classList.toggle('collapsed', c); document.body.classList.toggle('collapsed-sheet', c);
+  $('sheetToggle').textContent = c ? '▴' : '▾'; $('sheetToggle').setAttribute('aria-label', c ? 'Expand properties' : 'Collapse properties');
+  requestAnimationFrame(positionFieldMenu);
+};
+$('sheetClose').onclick = () => { endEdit(); select(null); };
 function refreshInspector() {
   const a = chosen();
+  document.body.classList.toggle('has-selection', !!a);
   $('noSelection').hidden = !!a; $('properties').hidden = !a;
   if (!a) return;
   $('itemTitle').textContent = labelOf(a);
@@ -1547,16 +1607,31 @@ fieldMenu.addEventListener('dblclick', e => e.stopPropagation());
 fieldMenu.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('button')?.dataset.ftype, a = chosen(); if (t && a) convertItem(a, t); });
 const isConvertible = a => !!a && (a.type === 'field' || !!a.auto);
 const currentType = a => a.type === 'field' ? a.fieldKind : a.kind;
+document.body.append(fieldMenu);
+// The part of the document area that is actually visible (above the bottom panel on phones).
+function visibleWorkRect() {
+  const w = work.getBoundingClientRect(), ins = document.querySelector('.inspector');
+  let bottom = w.bottom;
+  if (isPhone() && document.body.classList.contains('has-selection')) bottom = Math.min(bottom, window.innerHeight - ins.offsetHeight); // final position, even mid-slide
+  return { left: w.left, right: w.right, top: w.top, bottom, width: w.width };
+}
 function positionFieldMenu() {
-  const a = chosen();
-  if (!isConvertible(a) || S.editing || S.gesture?.changed || $('editor').hidden) { fieldMenu.hidden = true; return; }
-  const p = S.pages[a.page]; if (fieldMenu.parentNode !== p.hits) p.hits.append(fieldMenu);
+  const a = chosen(), el = a && els.get(a.id);
+  if (!isConvertible(a) || !el || S.editing || S.gesture?.changed || $('editor').hidden) { fieldMenu.hidden = true; return; }
+  const r = el.getBoundingClientRect(), v = visibleWorkRect();
+  if (r.bottom < v.top || r.top > v.bottom || r.right < v.left || r.left > v.right) { fieldMenu.hidden = true; return; }
   fieldMenu.hidden = false;
-  const z = S.zoom, mh = fieldMenu.offsetHeight || 30, mw = fieldMenu.offsetWidth || 360;
-  fieldMenu.style.top = (a.y * z - mh - 6 >= 0 ? a.y * z - mh - 6 : (a.y + a.h) * z + 6) + 'px';
-  fieldMenu.style.left = clamp(a.x * z, 2, p.w * z - mw - 2) + 'px';
+  fieldMenu.style.maxWidth = Math.max(150, v.width - 12) + 'px';
+  const mw = fieldMenu.offsetWidth, mh = fieldMenu.offsetHeight;
+  let top = r.top - mh - 6;
+  if (top < v.top + 4) top = r.bottom + 6;                        // no room above: show it below the field
+  if (top + mh > v.bottom - 4) top = Math.max(v.top + 4, v.bottom - mh - 4);
+  fieldMenu.style.top = top + 'px';
+  fieldMenu.style.left = clamp(r.left, v.left + 6, v.right - mw - 6) + 'px';
   const cur = currentType(a); for (const b of fieldMenu.children) b.classList.toggle('active', b.dataset.ftype === cur);
 }
+window.addEventListener('resize', () => positionFieldMenu());
+document.querySelector('.inspector').addEventListener('transitionend', () => positionFieldMenu());
 function slotOf(a) {
   if (a.type === 'field') return { x: a.x, y: a.y, w: a.w, h: a.h, center: a.center, multi: a.multi };
   if (a.slot) return a.slot;
@@ -2392,7 +2467,7 @@ function cloudUI() {
   $('signIn').disabled = !ready || signingIn;
   const ab = $('accountBtn'); ab.disabled = (!ready && !user) || signingIn; ab.replaceChildren();
   if (user) { const av = document.createElement('span'); av.className = 'avatar'; av.textContent = (user.displayName || user.email || '?')[0].toUpperCase(); ab.append(av, document.createTextNode(' Account')); }
-  else ab.textContent = signingIn ? 'Signing in…' : 'Sign in with Google';
+  else ab.textContent = signingIn ? 'Signing in…' : (isPhone() ? 'Sign in' : 'Sign in with Google');
   $('retryCloud').hidden = ready || connecting;
   $('saveCloud').disabled = $('loadCloud').disabled = !user || cloudBusy;
   $('settingsBadge').hidden = !saveError;
