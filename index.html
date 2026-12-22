@@ -156,6 +156,9 @@ dialog::backdrop{background:#0f1f3a66}
 #uploadPreview{max-width:100%;max-height:180px;display:block;margin:0 auto}
 .uploadBox{border:1px dashed #becbdb;border-radius:9px;padding:14px;text-align:center;background:repeating-conic-gradient(#f0f3f7 0% 25%,#fff 0% 50%) 50%/18px 18px;min-height:120px;display:grid;place-items:center}
 
+.fieldmenu{position:absolute;z-index:6;display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #c9d6f5;border-radius:8px;box-shadow:0 4px 14px #152b4730;white-space:nowrap}
+.fieldmenu button{padding:3px 7px;font-size:11.5px;font-weight:600;border:0;border-radius:5px}
+.fieldmenu button.active{background:var(--accent2);color:var(--accent)}
 .fieldbar{position:sticky;top:-12px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid #c9d6f5;border-radius:10px;padding:8px 12px;margin:0 auto 14px;max-width:760px;box-shadow:0 4px 16px #152b4718;font-size:13px}
 /* archive */
 #archive{flex:1;overflow:auto}
@@ -336,7 +339,7 @@ dialog::backdrop{background:#0f1f3a66}
 
         <div id="fieldFields" hidden>
           <p class="muted" style="margin:4px 0 8px">A spot the app found for you to fill. Click it on the page, or use the button below. Check that it's yours to fill: some forms have lines for other people.</p>
-          <div class="field"><label for="fieldKind">Fill with</label><select id="fieldKind"><option value="signature">Signature</option><option value="initials">Initials</option><option value="name">Printed name</option><option value="date">Today's date</option><option value="text">Text (type it)</option></select></div>
+          <div class="field"><label for="fieldKind">Fill with</label><select id="fieldKind"><option value="signature">Signature</option><option value="initials">Initials (typed)</option><option value="name">Printed name</option><option value="date">Today's date</option><option value="text">Text (type it)</option><option value="checkbox">Check box</option><option value="radio">Radio button</option></select></div>
           <button id="fillFieldBtn" class="primary wide">Fill this field</button>
         </div>
 
@@ -401,6 +404,7 @@ dialog::backdrop{background:#0f1f3a66}
           <div class="row"><button class="primary" data-edit="initials">Create / replace</button><button class="danger" data-clear="initials">Remove</button></div>
         </div>
       </div>
+      <div class="field" style="margin-top:10px"><label for="initialsText">Initials (typed into initials fields)</label><input id="initialsText" maxlength="12" autocomplete="off" placeholder="From your printed name"></div>
       <label class="inline" style="margin-top:14px"><input type="checkbox" id="autoDetect"> Find form fields automatically when a document opens</label>
       <div class="field" style="margin-top:14px"><label for="printedName">Printed name (for the Name tool)</label><input id="printedName" maxlength="120" autocomplete="name" placeholder="e.g. Jeffrey Tsao, PhD"></div>
       <div class="divider"></div>
@@ -626,7 +630,7 @@ fillDateFormats($('defaultDate')); fillDateFormats($('itemDateFmt'));
 /* ============================================================
    State
    ============================================================ */
-const initialPrefs = () => ({ font: 'Helvetica', size: 12, color: '#172033', bold: false, italic: false, dateFormat: 'MM/DD/YYYY', printedName: '', minFont: 6, autoDetect: true, signature: null, initials: null, archiveCloud: false, wordConverter: 'auto', msClientId: localStorage.getItem('signedit:msClientId') || '' });
+const initialPrefs = () => ({ font: 'Helvetica', size: 12, color: '#172033', bold: false, italic: false, dateFormat: 'MM/DD/YYYY', printedName: '', initialsText: '', minFont: 6, autoDetect: true, signature: null, initials: null, archiveCloud: false, wordConverter: 'auto', msClientId: localStorage.getItem('signedit:msClientId') || '' });
 let prefs = initialPrefs();
 const S = {
   pdf: null, srcBytes: null, editable: true, pages: [], items: [], selected: null,
@@ -690,7 +694,7 @@ function checkpoint(key = null) {
 function restore(s) {
   S.items = JSON.parse(s); S.lastKey = null; S.dirty = true;
   if (!S.items.some(i => i.id === S.selected)) S.selected = null;
-  renderAllItems(); refreshInspector(); refreshButtons(); scheduleDraft();
+  renderAllItems(); refreshInspector(); refreshButtons(); scheduleDraft(); positionFieldMenu();
 }
 function undo() { endEdit(); if (!S.history.length || S.busy) return; S.future.push(snapshot()); restore(S.history.pop()); }
 function redo() { endEdit(); if (!S.future.length || S.busy) return; S.history.push(snapshot()); restore(S.future.pop()); }
@@ -987,6 +991,7 @@ function drawItemEl(a) {
   const ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch);
   ctx.setTransform(cw / a.w, 0, 0, ch / a.h, -a.x * cw / a.w, -a.y * ch / a.h);
   const clipped = drawItem(ctx, a, { editor: true });
+  if (a.id === S.selected && typeof positionFieldMenu === 'function') positionFieldMenu();
   if (a.id === S.selected) $('textOverflow').hidden = !clipped;
 }
 function renderPageItems(i) {
@@ -1005,7 +1010,7 @@ function select(id) {
   const prev = S.selected; S.selected = id;
   for (const x of [prev, id]) { const el = els.get(x); if (el) el.classList.toggle('selected', x === id); }
   const a = chosen(); if (a) drawItemEl(a);
-  S.lastKey = null; refreshInspector();
+  S.lastKey = null; refreshInspector(); positionFieldMenu();
 }
 
 /* ============================================================
@@ -1091,7 +1096,7 @@ pagesHost.addEventListener('pointermove', e => {
   const a = itemById(g.id); if (!a) return;
   const dx = (e.clientX - g.sx) / S.zoom, dy = (e.clientY - g.sy) / S.zoom;
   if (!g.changed && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 3) return;
-  if (!g.changed) { endEdit(); checkpoint(); g.changed = true; }
+  if (!g.changed) { endEdit(); checkpoint(); g.changed = true; fieldMenu.hidden = true; }
   const p = S.pages[a.page];
   if (!g.handle) { a.x = g.x + dx; a.y = g.y + dy; constrain(a); }
   else {
@@ -1113,6 +1118,7 @@ const endGesture = e => {
   const a = itemById(g.id);
   if (a && g.changed && g.handle && a.type === 'text') { noteShrink(a, fitText(a)); drawItemEl(a); refreshInspector(); }
   if (a && !g.changed && !g.handle && e?.type === 'pointerup') { if (a.type === 'box') toggleBox(a); else if (a.type === 'field') fillField(a); }
+  positionFieldMenu();
 };
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pagesHost.addEventListener(ev, endGesture);
 
@@ -1130,7 +1136,7 @@ function startEdit(a, fresh = false) {
   const el = els.get(a.id); if (!el) return;
   const ta = document.createElement('textarea'); ta.className = 'inline-edit'; ta.value = a.text; ta.spellcheck = true;
   ta.setAttribute('aria-label', 'Text box contents');
-  el.append(ta); el.classList.add('editing');
+  el.append(ta); el.classList.add('editing'); fieldMenu.hidden = true;
   S.editing = { id: a.id, ta, fresh, snap: snapshot(), pushed: fresh, orig: a.text };
   styleEditor();
   ta.addEventListener('input', () => {
@@ -1154,7 +1160,7 @@ function endEdit() {
     renderAllItems(); refreshInspector(); refreshButtons(); status('Ready.'); return;
   }
   if (a) drawItemEl(a);
-  refreshButtons(); status('Ready.');
+  positionFieldMenu(); refreshButtons(); status('Ready.');
 }
 
 /* ============================================================
@@ -1221,7 +1227,7 @@ for (const [id, k] of [['itemX', 'x'], ['itemY', 'y'], ['itemW', 'w'], ['itemH',
   else a[k] = Math.max(2, v);
 });
 
-function deleteItem() { const a = chosen(); if (!a || S.busy) return; endEdit(); checkpoint(); S.items = S.items.filter(i => i !== a); S.selected = null; renderAllItems(); refreshInspector(); refreshButtons(); }
+function deleteItem() { const a = chosen(); if (!a || S.busy) return; endEdit(); checkpoint(); S.items = S.items.filter(i => i !== a); S.selected = null; renderAllItems(); refreshInspector(); refreshButtons(); positionFieldMenu(); }
 function duplicate(a = chosen(), page = a?.page, offset = 12) {
   if (!a) return null; const b = { ...a, id: uid(), page, x: a.x + offset, y: a.y + offset };
   if (b.type === 'text') { keepOnPage(b); fitText(b); } constrain(b); S.items.push(b); return b;
@@ -1284,14 +1290,16 @@ function toggleBox(a, value = !a.checked) {
 }
 
 /* ---------- Finding fields ---------- */
+const OTHER_NAME = /compan|business|organi[sz]|institut|employer|entity|bank|firm|vendor|supplier|patient|child|spouse|beneficiar|witness|father|mother|parent|guardian|emergency|contact|school|account|product|project|study|street|city|user ?name|file/i;
 const NOT_TODAY = /birth|\bdob\b|expir|effective|start|end date|issue|hire|admission|discharge|onset|due/i;
 function classifyLabel(raw) {
   const s = String(raw || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_\[\]\d.]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s) return null;
-  if (/\binitials?\b/i.test(s)) return 'initials';
-  if (/signature|\bsign(ed)?\b|sign here|^by:?$/i.test(s)) return 'signature';
+  // Name and initials are checked before signature, so "Signer's name" or "Name of authorized signatory" is a name.
+  if (/\binitials?\b|\binit\.?:?$/i.test(s)) return 'initials';
+  if (/\bname\b/i.test(s)) return OTHER_NAME.test(s) ? 'text' : 'name';
   if (/\bdate\b|\bdated\b/i.test(s)) return NOT_TODAY.test(s) ? 'text' : 'date';
-  if (/^(print(ed)?\s*)?name\s*:?$|print(ed)?\s+name|name\s*\(print|full name|your name|signer'?s?\s+name|name of signer|name of signatory/i.test(s)) return 'name';
+  if (/signature|signatory|\bsign(ed)?\b|sign here|^by:?$/i.test(s)) return 'signature';
   return null;
 }
 const overlapRatio = (a, b) => {
@@ -1336,6 +1344,54 @@ function captionBelow(lines, li, x0, x1, base, fh) {
   }
   return '';
 }
+/* Small outlined squares (check boxes) and circles (radio buttons) drawn in the page's own graphics.
+   Filled-only shapes such as bullet points are ignored, as are shapes outside 5–24 pt or not roughly square. */
+async function shapeBoxes(i) {
+  const p = S.pages[i], OPS = pdfjsLib.OPS, U = pdfjsLib.Util;
+  let ol; try { ol = await p.ref.getOperatorList({ annotationMode: pdfjsLib.AnnotationMode.DISABLE }); } catch { return []; }
+  const { fnArray: fns, argsArray: argv } = ol, out = [], stack = [];
+  const STROKE = new Set([OPS.stroke, OPS.closeStroke, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
+  const PAINT = new Set([...STROKE, OPS.fill, OPS.eoFill, OPS.endPath]);
+  let ctm = [1, 0, 0, 1, 0, 0];
+  const take = (xs, ys, radio) => {
+    const m = U.transform(p.vp.transform, ctm), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const c = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(pt => U.applyTransform(pt, m));
+    const X = c.map(v => v[0]), Y = c.map(v => v[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x, h = Math.max(...Y) - y;
+    if (w < 5 || h < 5 || w > 24 || h > 24 || Math.abs(w - h) > .2 * Math.max(w, h)) return;
+    out.push({ x, y, w, h, box: radio ? 'radio' : 'checkbox', checked: false });
+  };
+  for (let k = 0; k < fns.length; k++) {
+    const fn = fns[k], a = argv[k];
+    if (fn === OPS.save) stack.push(ctm);
+    else if (fn === OPS.restore) ctm = stack.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === OPS.transform) ctm = U.transform(ctm, a);
+    else if (fn === OPS.paintFormXObjectBegin) { stack.push(ctm); if (Array.isArray(a?.[0])) ctm = U.transform(ctm, a[0]); }
+    else if (fn === OPS.paintFormXObjectEnd) ctm = stack.pop() || ctm;
+    else if (fn === OPS.constructPath) {
+      let paint = null;
+      for (let j = k + 1; j < Math.min(fns.length, k + 4); j++) { if (fns[j] === OPS.constructPath) break; if (PAINT.has(fns[j])) { paint = fns[j]; break; } }
+      if (!STROKE.has(paint)) continue;
+      const [ops, co] = a; let c = 0, sub = null;
+      const flush = () => {
+        if (!sub || sub.xs.length < 2) return;
+        if (sub.curves >= 4 && !sub.lines) take(sub.xs, sub.ys, true);                       // circle
+        else if (sub.lines >= 3 || (sub.lines && sub.curves)) take(sub.xs, sub.ys, false);    // square or rounded square
+      };
+      for (const op of ops) {
+        if (op === OPS.rectangle) { flush(); sub = null; const [x, y, w, h] = co.slice(c, c + 4); c += 4; take([x, x + w], [y, y + h], false); }
+        else if (op === OPS.moveTo) { flush(); sub = { xs: [co[c]], ys: [co[c + 1]], lines: 0, curves: 0 }; c += 2; }
+        else if (op === OPS.lineTo) { if (sub) { sub.xs.push(co[c]); sub.ys.push(co[c + 1]); sub.lines++; } c += 2; }
+        else if (op === OPS.curveTo) { if (sub) { for (let q = 0; q < 6; q += 2) { sub.xs.push(co[c + q]); sub.ys.push(co[c + q + 1]); } sub.curves++; } c += 6; }
+        else if (op === OPS.curveTo2 || op === OPS.curveTo3) { if (sub) { for (let q = 0; q < 4; q += 2) { sub.xs.push(co[c + q]); sub.ys.push(co[c + q + 1]); } sub.curves++; } c += 4; }
+      }
+      flush();
+    }
+  }
+  // radio circles on the same row form one group
+  const radios = out.filter(b => b.box === 'radio').sort((a, b) => a.y - b.y || a.x - b.x); let row = 0, lastY = -1e9;
+  for (const r of radios) { if (Math.abs(r.y - lastY) > r.h * .6) { row++; lastY = r.y; } r.group = `Row ${i + 1}.${row}`; }
+  return out;
+}
 async function findFieldsOnPage(i) {
   const p = S.pages[i], found = [];
   const widgets = await formWidgets(i);
@@ -1373,6 +1429,7 @@ async function findFieldsOnPage(i) {
         }
       }
     });
+    found.push(...await shapeBoxes(i));
   }
   return found;
 }
@@ -1411,6 +1468,8 @@ function updateFieldBar() {
   $('fillAllBtn').hidden = !left.some(a => a.fieldKind !== 'text');
   $('fieldBar').hidden = false;
 }
+const initialsOf = n => String(n || '').split(',')[0].trim().split(/\s+/).filter(w => /^\p{L}/u.test(w)).map(w => w[0].toUpperCase()).join('');
+const myInitials = () => String(prefs.initialsText || '').trim() || initialsOf(prefs.printedName);
 async function ensurePrintedName() {
   if (prefs.printedName.trim()) return true;
   const n = prompt('Your name as it should be printed on documents (you can change it later in Settings):', auth?.currentUser?.displayName || '');
@@ -1420,26 +1479,28 @@ async function ensurePrintedName() {
 // Replaces a field placeholder with the real item. batch = part of "Fill mine", which makes one undo step itself.
 async function fillField(a, batch = false) {
   const kind = a.fieldKind;
-  if ((kind === 'signature' || kind === 'initials') && !prefs[kind]) { if (!batch) openStampDialog(kind, () => { const x = itemById(a.id); if (x) fillField(x); }); return null; }
-  if (kind === 'name' && !(await ensurePrintedName())) return null;
+  if (kind === 'signature' && !prefs.signature) { if (!batch) openStampDialog('signature', () => { const x = itemById(a.id); if (x) fillField(x); }); return null; }
+  if ((kind === 'name' || (kind === 'initials' && !myInitials())) && !(await ensurePrintedName())) return null;
   if (!itemById(a.id)) return null;
   if (!batch) checkpoint();
   let b;
-  if (kind === 'signature' || kind === 'initials') {
-    const asset = addAsset(prefs[kind]); const im = images.get(asset) || await loadImg(prefs[kind]);
+  if (kind === 'signature') {
+    const asset = addAsset(prefs.signature); const im = images.get(asset) || await loadImg(prefs.signature);
     const ratio = im.naturalWidth / im.naturalHeight;
-    let h = Math.min(Math.max(a.h * (kind === 'signature' ? 1.7 : 1.2), 14), kind === 'signature' ? 48 : 30), w = h * ratio;
+    let h = Math.min(Math.max(a.h * 1.7, 14), 48), w = h * ratio;
     if (w > a.w) { w = a.w; h = w / ratio; }
     b = { id: uid(), page: a.page, type: 'image', kind, asset, ratio, opacity: 1, w, h, x: a.x, y: a.center ? a.y + (a.h - h) / 2 : a.y + a.h - h };
   } else {
     const t = textDefaults(), today = new Date();
     const size = a.multi ? t.size : clamp((a.h - PAD * 2) / t.lineHeight, Math.min(minFont(), t.size), t.size);
-    const text = kind === 'date' ? formatDate(today, prefs.dateFormat) : kind === 'name' ? prefs.printedName : '';
+    const text = kind === 'date' ? formatDate(today, prefs.dateFormat) : kind === 'name' ? prefs.printedName : kind === 'initials' ? myInitials() : '';
     const lineH = size * t.lineHeight + PAD * 2;
     b = { id: uid(), page: a.page, type: 'text', kind: kind === 'text' ? 'text' : kind, text, ...t, size, w: a.w, h: a.multi ? a.h : lineH, x: a.x, y: a.multi ? a.y : a.center ? a.y + (a.h - lineH) / 2 : a.y + a.h - lineH };
     if (kind === 'date') Object.assign(b, { dateValue: isoDay(today), dateFormat: prefs.dateFormat });
   }
   if (a.acro) b.acro = { name: a.acro.name, remove: true };
+  Object.assign(b, { auto: true, label: a.label || '', slot: { x: a.x, y: a.y, w: a.w, h: a.h, center: !!a.center, multi: !!a.multi } });
+  if (kind === 'date' || kind === 'name' || kind === 'initials') { const keep = b.w; fitWidth(b); b.w = Math.max(b.w, Math.min(keep, 60)); }
   constrain(b);
   const idx = S.items.indexOf(a); if (idx < 0) return null;
   S.items[idx] = b;
@@ -1456,10 +1517,10 @@ $('fillAllBtn').onclick = async () => {
   const c = {}; for (const a of todo) c[a.fieldKind] = (c[a.fieldKind] || 0) + 1;
   const list = Object.entries(c).map(([k, n]) => `• ${n} ${n === 1 ? FIELD_ONE[k] : FIELD_MANY[k]}`).join('\n');
   if (!confirm(`Fill these with your details?\n\n${list}\n\nCheck each one is yours to fill: some forms have signature and date lines for other people. You can undo this with Ctrl+Z.`)) return;
-  if (c.name && !(await ensurePrintedName())) return;
+  if ((c.name || (c.initials && !myInitials())) && !(await ensurePrintedName())) return;
   checkpoint();
   let done = 0; const missing = new Set();
-  for (const a of todo) { if ((a.fieldKind === 'signature' || a.fieldKind === 'initials') && !prefs[a.fieldKind]) { missing.add(a.fieldKind); continue; } if (await fillField(a, true)) done++; }
+  for (const a of todo) { if (a.fieldKind === 'signature' && !prefs.signature) { missing.add('signature'); continue; } if (await fillField(a, true)) done++; }
   renderAllItems(); select(null); refreshButtons();
   status(`Filled ${done} field${done === 1 ? '' : 's'}.${missing.size ? ` Set up your ${[...missing].join(' and ')} in Settings to fill the rest.` : ''}`);
 };
@@ -1471,6 +1532,64 @@ $('clearFieldsBtn').onclick = () => {
 };
 $('fieldBarClose').onclick = () => { S.fieldBarClosed = true; $('fieldBar').hidden = true; };
 $('detectBtn').onclick = () => { S.fieldBarClosed = false; detectFields(); };
+
+/* A small bar above any auto-found item (filled or not) to change its type or delete it */
+const FMENU = [['signature', 'Sign'], ['initials', 'Initials'], ['name', 'Name'], ['date', 'Date'], ['text', 'Text'], ['checkbox', '☐ Box'], ['radio', '◯ Radio'], ['delete', '🗑']];
+const fieldMenu = document.createElement('div'); fieldMenu.className = 'fieldmenu'; fieldMenu.hidden = true; fieldMenu.setAttribute('role', 'toolbar'); fieldMenu.setAttribute('aria-label', 'Change field type');
+for (const [t, label] of FMENU) {
+  const b = document.createElement('button'); b.textContent = label; b.dataset.ftype = t;
+  b.title = t === 'delete' ? 'Delete this field' : t === 'checkbox' ? 'Change to a check box' : t === 'radio' ? 'Change to a radio button' : `Change to a ${FIELD_ONE[t]} field`;
+  if (t === 'delete') b.className = 'danger';
+  fieldMenu.append(b);
+}
+fieldMenu.addEventListener('pointerdown', e => e.stopPropagation());
+fieldMenu.addEventListener('dblclick', e => e.stopPropagation());
+fieldMenu.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('button')?.dataset.ftype, a = chosen(); if (t && a) convertItem(a, t); });
+const isConvertible = a => !!a && (a.type === 'field' || !!a.auto);
+const currentType = a => a.type === 'field' ? a.fieldKind : a.kind;
+function positionFieldMenu() {
+  const a = chosen();
+  if (!isConvertible(a) || S.editing || S.gesture?.changed || $('editor').hidden) { fieldMenu.hidden = true; return; }
+  const p = S.pages[a.page]; if (fieldMenu.parentNode !== p.hits) p.hits.append(fieldMenu);
+  fieldMenu.hidden = false;
+  const z = S.zoom, mh = fieldMenu.offsetHeight || 30, mw = fieldMenu.offsetWidth || 360;
+  fieldMenu.style.top = (a.y * z - mh - 6 >= 0 ? a.y * z - mh - 6 : (a.y + a.h) * z + 6) + 'px';
+  fieldMenu.style.left = clamp(a.x * z, 2, p.w * z - mw - 2) + 'px';
+  const cur = currentType(a); for (const b of fieldMenu.children) b.classList.toggle('active', b.dataset.ftype === cur);
+}
+function slotOf(a) {
+  if (a.type === 'field') return { x: a.x, y: a.y, w: a.w, h: a.h, center: a.center, multi: a.multi };
+  if (a.slot) return a.slot;
+  if (a.type === 'box') { const h = Math.max(14, a.h + 4); return { x: a.x, y: a.y + a.h / 2 - h / 2, w: Math.max(120, a.w), h }; }
+  return { x: a.x, y: a.y, w: a.w, h: a.h };
+}
+async function convertItem(a, t) {
+  if (t === 'delete') { deleteItem(); status('Field deleted. Ctrl+Z brings it back.'); return; }
+  if (t === currentType(a) || S.busy) return;
+  endEdit();
+  const slot = slotOf(a), filled = a.type !== 'field' && a.type !== 'box';
+  const formText = a.acro && !('value' in a.acro) ? { name: a.acro.name } : null; // a text or signature field of the PDF's own form
+  checkpoint();
+  let b;
+  if (t === 'checkbox' || t === 'radio') {
+    const wasBox = a.type === 'box', size = clamp(Math.min(slot.h, 14), 8, 20);
+    b = { id: uid(), page: a.page, type: 'box', kind: t, style: a.style || 'check', checked: false, auto: true, slot,
+      outline: wasBox ? !!a.outline : true, color: wasBox ? a.color : prefs.color, stroke: wasBox ? a.stroke : Math.max(.8, size * .08),
+      x: wasBox ? a.x : slot.x, y: wasBox ? a.y : slot.y + (slot.h - size) / 2, w: wasBox ? a.w : size, h: wasBox ? a.h : size };
+    if (wasBox && a.acro) b.acro = a.acro;
+    if (t === 'radio') b.group = a.kind === 'radio' ? a.group : radioGroupFor(a.page);
+  } else {
+    b = { id: uid(), page: a.page, type: 'field', fieldKind: t, label: a.label || '', center: !!slot.center, multi: !!slot.multi, x: slot.x, y: slot.y, w: slot.w, h: slot.h, auto: true };
+    if (formText) b.acro = formText;
+  }
+  constrain(b);
+  S.items[S.items.indexOf(a)] = b;
+  let shown = b;
+  if (filled && b.type === 'field') { const f = await fillField(b, true); if (f) shown = f; } // it was filled: fill it again as the new type
+  renderPageItems(shown.page); updateThumbCounts(); select(shown.id); refreshButtons();
+  if (shown.type === 'text' && !shown.text) startEdit(shown, false);
+  status(`Changed to ${t === 'checkbox' ? 'a check box' : t === 'radio' ? 'a radio button' : `a ${FIELD_ONE[t]} field`}.`);
+}
 
 /* Inspector controls for boxes and fields */
 $('boxChecked').onchange = e => { const a = chosen(); if (a?.type === 'box') toggleBox(a, e.target.checked); };
@@ -1485,7 +1604,7 @@ $('boxGroup').onchange = e => {
   S.lastRadio = { page: a.page, group: v, t: Date.now() };
 };
 $('newGroupBtn').onclick = () => { S.lastRadio = null; status('The next radio button you place starts a new group.'); };
-$('fieldKind').onchange = e => edit(null, a => { a.fieldKind = e.target.value; });
+$('fieldKind').onchange = e => { const a = chosen(); if (a) convertItem(a, e.target.value); };
 $('fillFieldBtn').onclick = () => { const a = chosen(); if (a?.type === 'field') fillField(a); };
 
 /* ============================================================
@@ -2206,7 +2325,7 @@ $('stampSave').onclick = async () => {
    ============================================================ */
 function syncPrefsUI() {
   $('defaultFont').value = fontId(prefs.font); $('defaultSize').value = prefs.size; $('defaultColor').value = prefs.color; $('defaultDate').value = prefs.dateFormat;
-  $('defaultBold').checked = prefs.bold; $('defaultItalic').checked = prefs.italic; if (document.activeElement !== $('printedName')) $('printedName').value = prefs.printedName || ''; $('minFont').value = minFont(); $('autoDetect').checked = prefs.autoDetect !== false; $('archiveCloud').checked = !!prefs.archiveCloud; showStorageInfo(); wordSettingsUI();
+  $('defaultBold').checked = prefs.bold; $('defaultItalic').checked = prefs.italic; if (document.activeElement !== $('printedName')) $('printedName').value = prefs.printedName || ''; $('minFont').value = minFont(); $('autoDetect').checked = prefs.autoDetect !== false; if (document.activeElement !== $('initialsText')) $('initialsText').value = prefs.initialsText || ''; $('initialsText').placeholder = initialsOf(prefs.printedName) ? `${initialsOf(prefs.printedName)} (from your printed name)` : 'From your printed name'; $('archiveCloud').checked = !!prefs.archiveCloud; showStorageInfo(); wordSettingsUI();
   for (const slot of ['signature', 'initials']) {
     const prev = $('prev-' + slot); prev.replaceChildren();
     if (prefs[slot]) { const im = document.createElement('img'); im.src = prefs[slot]; im.alt = slot + ' preview'; prev.append(im); }
@@ -2216,6 +2335,7 @@ function syncPrefsUI() {
   const sm = $('styleSample'); sm.style.font = fontCss({ ...prefs, font: fontId(prefs.font) }, Math.min(prefs.size * 1.333, 40)); sm.style.color = prefs.color;
   sm.textContent = 'The quick brown fox — ' + formatDate(new Date(), prefs.dateFormat);
 }
+$('initialsText').onchange = e => { prefs.initialsText = e.target.value.trim().slice(0, 12); prefsChanged(); };
 $('autoDetect').onchange = e => { prefs.autoDetect = e.target.checked; prefsChanged(); };
 $('minFont').onchange = e => { prefs.minFont = clamp(num(e.target.value, 6), 4, 72); e.target.value = prefs.minFont; prefsChanged(); };
 $('printedName').onchange = e => { prefs.printedName = e.target.value.trim().slice(0, 120); prefsChanged(); };
@@ -2281,7 +2401,7 @@ function cloudUI() {
 const userRef = (user = auth?.currentUser) => { if (!user || !db) throw Error('Sign in first.'); return db.collection('users').doc(user.uid).collection('settings').doc('documentSigner'); };
 function parseCloud(d) {
   const okStamp = s => isPng(s) && s.length <= 700000 ? s : null;
-  return { font: fontId(d.font), size: clamp(num(d.size, 12), 4, 200), color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#172033', bold: !!d.bold, italic: !!d.italic, dateFormat: DATE_FORMATS.includes(d.dateFormat) ? d.dateFormat : 'MM/DD/YYYY', printedName: typeof d.printedName === 'string' ? d.printedName.slice(0, 120) : '', minFont: clamp(num(d.minFont, 6), 4, 72), autoDetect: d.autoDetect !== false, signature: okStamp(d.signature), initials: okStamp(d.initials), archiveCloud: !!d.archiveCloud,
+  return { font: fontId(d.font), size: clamp(num(d.size, 12), 4, 200), color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#172033', bold: !!d.bold, italic: !!d.italic, dateFormat: DATE_FORMATS.includes(d.dateFormat) ? d.dateFormat : 'MM/DD/YYYY', printedName: typeof d.printedName === 'string' ? d.printedName.slice(0, 120) : '', initialsText: typeof d.initialsText === 'string' ? d.initialsText.slice(0, 12) : '', minFont: clamp(num(d.minFont, 6), 4, 72), autoDetect: d.autoDetect !== false, signature: okStamp(d.signature), initials: okStamp(d.initials), archiveCloud: !!d.archiveCloud,
     wordConverter: ['auto', 'local', 'online'].includes(d.wordConverter) ? d.wordConverter : 'auto', msClientId: /^[0-9a-f-]{36}$/i.test(d.msClientId || '') ? d.msClientId : (localStorage.getItem('signedit:msClientId') || '') };
 }
 async function loadSettings({ onSignIn = false } = {}) {
